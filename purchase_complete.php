@@ -19,7 +19,7 @@ $page_title = '購入完了';
 <?php include __DIR__ . '/includes/header.php'; ?>
 <div class="complete-card">
     <h1>購入が完了しました</h1>
-    <p class="complete-meta">注文番号：<span class="order-number"><?= h($order_number) ?></span>　／　購入日時：<?= h(display_datetime($order['order_date'])) ?></p>
+    <p class="complete-meta">注文番号：<span class="order-number"><?= h($order_number) ?></span><span class="meta-separator">　／　</span><span class="complete-date">購入日時：<?= h(display_datetime($order['order_date'])) ?></span></p>
     <?php foreach ($order_items as $item): ?>
         <div class="order-item">
             <img src="assets/games/<?= h($item['image']) ?>" alt="">
