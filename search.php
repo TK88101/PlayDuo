@@ -17,6 +17,9 @@ $full_filters = true;
 <div class="search-layout">
     <aside class="filter-sidebar">
         <h2>絞り込み</h2>
+        <!-- スマホだけ：押すと条件を開閉する（name が無いので送信されない。入力エラーがあるときは開いておく） -->
+        <input type="checkbox" id="filter-toggle" class="filter-toggle"<?= checked($errors !== []) ?>>
+        <label for="filter-toggle" class="filter-toggle-label">絞り込み条件</label>
         <?php include __DIR__ . '/includes/search_form.php'; ?>
     </aside>
 
@@ -50,15 +53,15 @@ $full_filters = true;
             <?php foreach ($products as $p): ?>
                 <tr class="product-row">
                     <td><a class="game-cell" href="product.php?id=<?= h($p['product_id']) ?>"><img src="assets/games/<?= h($p['image']) ?>" alt=""> <span><?= h($p['name']) ?></span></a></td>
-                    <td><?= h($p['genre']) ?></td>
-                    <td><?= h(players_label($p)) ?></td>
-                    <td><?= h($p['play_style']) ?></td>
+                    <td data-label="ジャンル"><?= h($p['genre']) ?></td>
+                    <td data-label="プレイ人数"><?= h(players_label($p)) ?></td>
+                    <td data-label="協力／対戦"><?= h($p['play_style']) ?></td>
                     <?php $both_os = (int) $p['os_windows'] === 1 && (int) $p['os_mac'] === 1; ?>
                     <?php $crossplay = crossplay_tag($p); ?>
-                    <td<?= $both_os ? '' : ' class="os-limited"' ?>><?= h(os_tag_label($p)) ?></td>
-                    <td class="<?= $crossplay['available'] ? 'crossplay-ok' : 'crossplay-ng' ?>"><?= h(crossplay_label($p)) ?></td>
-                    <td><?= h($p['capacity']) ?>GB</td>
-                    <td><?= h(yen($p['price'])) ?></td>
+                    <td data-label="対応OS"<?= $both_os ? '' : ' class="os-limited"' ?>><?= h(os_tag_label($p)) ?></td>
+                    <td data-label="クロスプレイ" class="<?= $crossplay['available'] ? 'crossplay-ok' : 'crossplay-ng' ?>"><?= h(crossplay_label($p)) ?></td>
+                    <td data-label="容量"><?= h($p['capacity']) ?>GB</td>
+                    <td class="price-cell"><?= h(yen($p['price'])) ?></td>
                     <td><a href="product.php?id=<?= h($p['product_id']) ?>">詳細</a></td>
                 </tr>
             <?php endforeach; ?>

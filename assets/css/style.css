@@ -1004,6 +1004,7 @@ table:has(.product-row) td {
 }
 
 .confirm-actions .button-sub {
+    margin-top: 0;
     background: #f2f0fb;
     color: #572593;
 }
