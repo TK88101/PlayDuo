@@ -136,7 +136,7 @@ function like_escape(string $value): string
     return strtr($value, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']);
 }
 
-/** @return array{sql: string, params: list<string|int>} 種類どうしは AND、同じ種類の複数選択は OR */
+/** @return array{sql: string, params: list<string|int>} 種類どうしは AND、同じ種類の複数選択は OR。対応OSだけは AND（両方選ぶと両対応の商品：趙 11/30） */
 function search_where(array $criteria): array
 {
     $clauses = ['p.public_flag = 1'];
@@ -151,7 +151,8 @@ function search_where(array $criteria): array
         $clauses[] = '(' . implode(' OR ', array_map(static fn (string $p): string => PLAYERS_SQL[$p], $criteria['players'])) . ')';
     }
     if ($criteria['os'] !== []) {
-        $clauses[] = '(' . implode(' OR ', array_map(static fn (string $o): string => OS_SQL[$o], $criteria['os'])) . ')';
+        // どの商品もどちらかの OS には対応しているので、OR では両方選んでも絞り込みにならない
+        $clauses[] = '(' . implode(' AND ', array_map(static fn (string $o): string => OS_SQL[$o], $criteria['os'])) . ')';
     }
     foreach (['play_style' => 'p.play_style', 'genre' => 'p.genre'] as $key => $column) {
         if ($criteria[$key] !== []) {

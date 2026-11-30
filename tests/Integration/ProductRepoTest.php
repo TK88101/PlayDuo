@@ -67,6 +67,7 @@ final class ProductRepoTest extends TestCase
             '3〜4人'  => [['players' => ['3-4']], ['ブロックフィールド開拓記', 'ネオンサイト', '千年樹オンライン', '鉄骨前線', '雲路の旅団', '湾岸シグナル']],
             '5人以上は鉄骨前線(2〜10)を含み 2人専用を除く' => [['players' => ['5plus']], ['ブロックフィールド開拓記', 'ネオンサイト', '千年樹オンライン', '鉄骨前線', '雲路の旅団', '湾岸シグナル']],
             'Macのみ'  => [['os' => ['mac']], ['ブロックフィールド開拓記', 'ネオンサイト', '千年樹オンライン', '双月決闘', '雲路の旅団']],
+            'Windows と Mac の両方は両方に対応する商品だけ' => [['os' => ['windows', 'mac']], ['ブロックフィールド開拓記', 'ネオンサイト', '千年樹オンライン', '双月決闘']],
             '協力'     => [['play_style' => ['協力']], ['ブロックフィールド開拓記', '千年樹オンライン', '雲路の旅団']],
             'クロスプレイ' => [['crossplay' => '1'], ['ブロックフィールド開拓記', 'ネオンサイト', '千年樹オンライン', '双月決闘']],
             'ジャンル複数は OR' => [['genre' => ['FPS', 'MMO']], ['ネオンサイト', '千年樹オンライン', '鉄骨前線', '雲路の旅団']],
@@ -84,6 +85,15 @@ final class ProductRepoTest extends TestCase
     public function testFilters(array $get, array $expected): void
     {
         self::assertSame($expected, $this->names($get));
+    }
+
+    public function testBothOsIsWiderThanCrossplay(): void
+    {
+        // 両 OS に対応していてもクロスプレイできない商品（サーバーが別など）
+        $this->pdo->exec('UPDATE products SET crossplay_flag = 0 WHERE product_id = ' . ShopFixtures::NEONSIGHT);
+
+        self::assertContains('ネオンサイト', $this->names(['os' => ['windows', 'mac']]));
+        self::assertNotContains('ネオンサイト', $this->names(['crossplay' => '1']));
     }
 
     /** @return array<string, array{string, list<string>}> */

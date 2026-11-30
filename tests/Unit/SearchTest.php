@@ -108,7 +108,7 @@ final class SearchTest extends TestCase
         self::assertSame([], $where['params']);
     }
 
-    public function testSearchWhereCombinesKindsWithAndAndValuesWithOr(): void
+    public function testSearchWhereCombinesKindsWithAndAndValuesWithOrExceptOs(): void
     {
         $criteria = parse_search_criteria([
             'keyword' => 'ネオン サイト', 'players' => ['2', '3-4', '5plus'], 'os' => ['windows', 'mac'],
@@ -125,7 +125,7 @@ final class SearchTest extends TestCase
             . ' AND ((p.min_players <= 2 AND p.max_players >= 2)'
             . ' OR (p.min_players <= 3 AND p.max_players >= 4)'
             . ' OR (p.max_players >= 5))'
-            . ' AND (p.os_windows = 1 OR p.os_mac = 1)'
+            . ' AND (p.os_windows = 1 AND p.os_mac = 1)'
             . ' AND p.play_style IN (?)'
             . ' AND p.genre IN (?, ?)'
             . ' AND p.crossplay_flag = 1'
