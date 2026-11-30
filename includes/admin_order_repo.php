@@ -96,7 +96,7 @@ function search_orders(PDO $pdo, array $criteria): array
     }
     $where = $clauses === [] ? '' : 'WHERE ' . implode(' AND ', $clauses);
     $stmt = $pdo->prepare(
-        "SELECT o.order_id, o.order_date, o.member_id, m.name AS member_name, t.item_count, t.total
+        "SELECT o.order_id, o.order_no, o.order_date, o.member_id, m.name AS member_name, t.item_count, t.total
          FROM orders o
          JOIN members m ON m.member_id = o.member_id
          JOIN (SELECT order_id, COUNT(*) AS item_count, SUM(price) AS total FROM order_details GROUP BY order_id) t
@@ -112,7 +112,7 @@ function search_orders(PDO $pdo, array $criteria): array
 function find_order_detail(PDO $pdo, int $orderId): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT o.order_id, o.order_date, o.member_id, m.name AS member_name
+        'SELECT o.order_id, o.order_no, o.order_date, o.member_id, m.name AS member_name
          FROM orders o JOIN members m ON m.member_id = o.member_id WHERE o.order_id = ?',
     );
     $stmt->execute([$orderId]);

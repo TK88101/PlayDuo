@@ -148,10 +148,10 @@ PHP 側はこの名前で値を受け取り、表示します。名前が違う�
 | U08 | `$confirm_token` | 【追加】フォームの hidden に入れる |
 | U09 | `$ng_items` | 買えない商品（`name`・`reason`。reason は `販売終了` / `購入済み` / `年齢制限`） |
 | U09 | `$reason_counts` | 【追加】理由ごとの点数（`['購入済み' => 1, '年齢制限' => 1]`） |
-| U10 | `$order`・`$order_items` | 注文（`order_id`・`order_date`）と購入した商品（`product_name`・`price`） |
-| U10 | `$order_number` | 【追加】表示用の注文番号（R＋注文日 yyMMdd＋通し番号。例 R261117001） |
+| U10 | `$order`・`$order_items` | 注文（`order_id`・`order_no`・`order_date`）と購入した商品（`product_name`・`price`） |
+| U10 | `$order_number` | 【追加】表示用の注文番号（`orders.order_no`。R＋注文日 yyMMdd＋6 桁の乱数、常に 13 文字。例 R261130482917）。URL は `purchase_complete.php?no=注文番号`。番号は本人確認に使わない |
 | U11 | `$library`・`$selected` | 購入済み商品の配列と、選んだ商品1件 |
-| U11 | `$library` の列 | 【追加】`product_id`・`name`（購入時の商品名）・`price`（購入時の価格）・`order_id`・`order_date`・`order_number`（R＋yyMMdd＋注文ID）・`image`・`os_windows`・`os_mac`。並びは購入日時の新しい順 |
+| U11 | `$library` の列 | 【追加】`product_id`・`name`（購入時の商品名）・`price`（購入時の価格）・`order_id`・`order_date`・`order_number`（`orders.order_no`）・`image`・`os_windows`・`os_mac`。並びは購入日時の新しい順 |
 | U11 | `$selected` の決め方 | 【追加】`mypage.php?id=商品ID` の商品（自分の一覧にあるときだけ）。無ければ先頭。0 件なら `null`（「購入したゲームはまだありません」を出す） |
 | U11 | ダウンロード | 【追加】`download.php?id=商品ID` へのリンク（`<a>`）。ボタンにしない |
 | U11〜U16 | `$mypage_active` | 【追加】左メニューの選択中の項目（`library` / `account` / `password` / `withdraw`）。メニューは `includes/mypage_menu.php` を include する |

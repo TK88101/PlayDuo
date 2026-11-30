@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PlayDuo\Tests\Unit;
 
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -91,16 +92,54 @@ final class ShopRulesTest extends TestCase
     public static function orderNumberCases(): array
     {
         return [
-            '3 桁ゼロ埋め'   => [1, '2026-11-17 10:15:00', 'R261117001'],
-            '通し番号のまま' => [42, '2027-01-05 23:59:59', 'R270105042'],
-            '1000 以降は桁が伸びる' => [1234, '2026-12-01 00:00:00', 'R2612011234'],
+            '下限・6 桁ゼロ埋め' => [0, '2026-11-17 10:15:00', 'R261117000000'],
+            '途中の値'         => [42, '2027-01-05 23:59:59', 'R270105000042'],
+            '上限'             => [999999, '2026-12-01 00:00:00', 'R261201999999'],
         ];
     }
 
     #[DataProvider('orderNumberCases')]
-    public function testFormatOrderNumber(int $orderId, string $orderDate, string $expected): void
+    public function testFormatOrderNumber(int $suffix, string $orderDate, string $expected): void
     {
-        self::assertSame($expected, format_order_number($orderId, $orderDate));
+        $orderNo = format_order_number($suffix, $orderDate);
+
+        self::assertSame($expected, $orderNo);
+        self::assertSame(13, strlen($orderNo), '桁数は常に 13');
+    }
+
+    #[DataProvider('outOfRangeSuffixes')]
+    public function testFormatOrderNumberRejectsOutOfRangeSuffix(int $suffix): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        format_order_number($suffix, '2026-11-30 10:00:00');
+    }
+
+    /** @return array<string, array{int}> */
+    public static function outOfRangeSuffixes(): array
+    {
+        return ['負数' => [-1], '7 桁' => [1000000]];
+    }
+
+    #[DataProvider('orderNumberInputs')]
+    public function testParseOrderNumber(mixed $value, ?string $expected): void
+    {
+        self::assertSame($expected, parse_order_number($value));
+    }
+
+    /** @return array<string, array{mixed, ?string}> */
+    public static function orderNumberInputs(): array
+    {
+        return [
+            '正しい形' => ['R261130482917', 'R261130482917'],
+            '旧形式' => ['R261117001', null],
+            '14 文字' => ['R2611304829170', null],
+            '小文字' => ['r261130482917', null],
+            '末尾に改行' => ["R261130482917\n", null],
+            '数字だけ' => ['5', null],
+            '配列' => [['R261130482917'], null],
+            'null' => [null, null],
+        ];
     }
 
     /** @return array<string, array{mixed, ?string}> */
@@ -113,6 +152,9 @@ final class ShopRulesTest extends TestCase
             '商品詳細 ID なし' => [['page' => 'product'], null],
             '商品詳細 ID が文字列' => [['page' => 'product', 'id' => '5'], null],
             '商品詳細 ID が 0'     => [['page' => 'product', 'id' => 0], null],
+            '購入完了'       => [['page' => 'purchase_complete', 'no' => 'R261130482917'], 'purchase_complete.php?no=R261130482917'],
+            '購入完了 番号が不正' => [['page' => 'purchase_complete', 'no' => "R261130482917\r\nX: y"], null],
+            '購入完了 旧 ID' => [['page' => 'purchase_complete', 'id' => 5], null],
             '未知のページ'   => [['page' => 'https://evil.example/'], null],
             'URL 文字列そのもの' => ['//evil.example/', null],
             '未設定'         => [null, null],
@@ -167,24 +209,27 @@ final class ShopRulesTest extends TestCase
         $session = [];
         $token = start_purchase($session, [5 => 2480], self::NOW);
 
-        finish_purchase($session, $token, 10);
+        finish_purchase($session, $token, 'R261130000010');
 
         self::assertArrayNotHasKey('purchase', $session);
-        self::assertSame(10, finished_order_id($session, $token));
-        self::assertNull(finished_order_id($session, 'other'));
-        self::assertNull(finished_order_id($session, null));
+        self::assertSame('R261130000010', finished_order_number($session, $token));
+        self::assertNull(finished_order_number($session, 'other'));
+        self::assertNull(finished_order_number($session, null));
     }
 
     public function testFinishedPurchasesKeepOnlyTheLatestFew(): void
     {
         $session = [];
         for ($i = 1; $i <= PURCHASE_DONE_KEEP + 2; $i++) {
-            finish_purchase($session, "t{$i}", $i);
+            finish_purchase($session, "t{$i}", format_order_number($i, '2026-11-30 10:00:00'));
         }
 
         self::assertCount(PURCHASE_DONE_KEEP, $session['purchase_done']);
-        self::assertNull(finished_order_id($session, 't1'));
-        self::assertSame(PURCHASE_DONE_KEEP + 2, finished_order_id($session, 't' . (PURCHASE_DONE_KEEP + 2)));
+        self::assertNull(finished_order_number($session, 't1'));
+        self::assertSame(
+            format_order_number(PURCHASE_DONE_KEEP + 2, '2026-11-30 10:00:00'),
+            finished_order_number($session, 't' . (PURCHASE_DONE_KEEP + 2)),
+        );
     }
 
     public function testUnbuyableDetailMessageFollowsFigmaU09(): void

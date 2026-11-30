@@ -5,7 +5,6 @@ require __DIR__ . '/../includes/admin_bootstrap.php';
 require_once __DIR__ . '/../includes/admin_order_repo.php';
 require_once __DIR__ . '/../includes/admin_member_repo.php';
 require_once __DIR__ . '/../includes/admin_product.php';
-require_once __DIR__ . '/../includes/order_repo.php';
 require_admin($admin_id);
 
 $order_id = parse_positive_int($_GET['id'] ?? null);
@@ -18,7 +17,7 @@ $order = $detail['order'];
 $order_items = $detail['items'];
 $page_title = '注文詳細';
 $summary = [
-    '注文番号' => format_order_number($order_id, $order['order_date']),
+    '注文番号' => $order['order_no'],
     '購入日時' => display_datetime($order['order_date']),
     '会員ID'   => member_code((int) $order['member_id']),
     '氏名'     => $order['member_name'],

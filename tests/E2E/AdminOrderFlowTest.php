@@ -57,7 +57,7 @@ final class AdminOrderFlowTest extends TestCase
             self::assertStringContainsString("<th>{$col}</th>", $page->body, $col);
         }
         $text = self::text($page->body);
-        foreach (['R261002001', 'M0001', '山田 花子', '2026/10/02 21:15', '2点', '¥5,780'] as $value) {
+        foreach ([ShopFixtures::orderNumber($this->pdo, $this->orderId), 'M0001', '山田 花子', '2026/10/02 21:15', '2点', '¥5,780'] as $value) {
             self::assertStringContainsString($value, $text, $value);
         }
         self::assertStringContainsString("href=\"order.php?id={$this->orderId}\"", $page->body, 'A10-013');
@@ -65,7 +65,7 @@ final class AdminOrderFlowTest extends TestCase
 
     public function testSearchConditionsErrorsAndEscaping(): void
     {
-        self::assertStringContainsString('R261002001', $this->admin->get('admin/orders.php?date_from=2026-10-02&date_to=2026-10-02&member=M0001&product=' . rawurlencode('ネオン'))->body);
+        self::assertStringContainsString(ShopFixtures::orderNumber($this->pdo, $this->orderId), $this->admin->get('admin/orders.php?date_from=2026-10-02&date_to=2026-10-02&member=M0001&product=' . rawurlencode('ネオン'))->body);
         self::assertStringContainsString('該当する注文はありません', self::text($this->admin->get('admin/orders.php?date_from=2026-10-03')->body));
 
         $bad = $this->admin->get('admin/orders.php?date_from=2026-10-05&date_to=2026-10-01');
@@ -86,7 +86,7 @@ final class AdminOrderFlowTest extends TestCase
 
         self::assertSame(200, $page->status);
         $text = self::text($page->body);
-        foreach (['R261002001', '2026/10/02 21:15', 'M0001', '山田 花子', '2点', '¥5,780',
+        foreach ([ShopFixtures::orderNumber($this->pdo, $this->orderId), '2026/10/02 21:15', 'M0001', '山田 花子', '2点', '¥5,780',
             '購入したゲーム（ダウンロード権利あり）', 'g02', 'ネオンサイト', '¥3,300', 'g05', 'ブロックフィールド開拓記', '¥2,480'] as $value) {
             self::assertStringContainsString($value, $text, $value);
         }

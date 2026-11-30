@@ -76,7 +76,7 @@ final class MypageFlowTest extends TestCase
         $text = self::text($page->body);
         self::assertStringContainsString('購入したゲーム（2件）', $text);
         self::assertLessThan(strpos($text, '雲路の旅団'), strpos($text, 'ブロックフィールド開拓記'), '新しい順（U11-004）');
-        self::assertStringContainsString('R261002' . sprintf('%03d', $new), $text, '先頭が選択状態（U11-001）');
+        self::assertStringContainsString(ShopFixtures::orderNumber($this->pdo, $new), $text, '先頭が選択状態（U11-001）');
         self::assertStringContainsString('href="download.php?id=5"', $page->body);
         self::assertStringContainsString('href="account_edit.php"', $page->body, '左メニュー（U11-013）');
         self::assertStringContainsString('href="withdraw.php"', $page->body);

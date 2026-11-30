@@ -92,7 +92,7 @@ final class AdminMemberFlowTest extends TestCase
         $text = self::text($page->body);
         $age = (int) date('Y') - 2005 - (date('m-d') < '04-12' ? 1 : 0);
         foreach (['M0001', '山田 花子', 'hanako@example.com', "2005/04/12（{$age}歳）", '2026/09/01', '利用中',
-            '※パスワードは表示しない', 'R261002001', 'ブロックフィールド開拓記', '¥2,480', 'ネオンサイト', '¥3,300', '2026/10/02'] as $value) {
+            '※パスワードは表示しない', ShopFixtures::orderNumber($this->pdo, $order), 'ブロックフィールド開拓記', '¥2,480', 'ネオンサイト', '¥3,300', '2026/10/02'] as $value) {
             self::assertStringContainsString($value, $text, $value);
         }
         self::assertSame(2, substr_count($page->body, 'class="purchase-row"'));

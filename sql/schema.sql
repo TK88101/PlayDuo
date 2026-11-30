@@ -1,6 +1,7 @@
 -- Play Duo DB 定義（趙 作成・山﨑さんの ER 図 v1.1 ＋ 第2回レビュー対応）
 -- 元: PlayDuo_ER図_修正版 1.xlsx（エンティティ定義書 v1.1）
 -- 追加: members.totp_secret / members.totp_last_step / recovery_codes（パスワード再設定の認証アプリ対応）
+-- 追加: orders.order_no（注文番号の桁数固定・販売数を推測させないための乱数化。2026-11-30）
 -- 使い方: phpMyAdmin の「SQL」タブにこのファイルの中身を貼って実行する（既存の playduo DB は作り直しになる）
 
 DROP DATABASE IF EXISTS playduo;
@@ -91,9 +92,11 @@ CREATE TABLE carts (
 -- 注文
 CREATE TABLE orders (
     order_id   INT      NOT NULL AUTO_INCREMENT,
+    order_no   CHAR(13) NOT NULL COMMENT '表示用の注文番号。R＋注文日 yyMMdd＋6 桁の乱数。登録後は変えない',
     member_id  INT      NOT NULL,
     order_date DATETIME NOT NULL COMMENT '合計金額は持たず、注文詳細の price の SUM で出す',
     PRIMARY KEY (order_id),
+    UNIQUE KEY uq_orders_order_no (order_no),
     UNIQUE KEY uq_orders_order_member (order_id, member_id),
     CONSTRAINT fk_orders_member FOREIGN KEY (member_id) REFERENCES members (member_id)
 ) ENGINE=InnoDB;
