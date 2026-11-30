@@ -5,6 +5,10 @@ require __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/admin_auth.php';
 send_no_store_headers();
 
+if ($login_member !== null) {
+    redirect('index.php');   // U06-017：管理画面（A01-012）と同じ
+}
+
 $page_title = 'ログイン';
 $message_in_page = true;   // 登録完了・再設定完了のメッセージはカードの中に出す（Figma U06 のメッセージ表示欄）
 $locked = false;

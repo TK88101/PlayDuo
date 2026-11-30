@@ -195,7 +195,7 @@ final class AuthFlowTest extends TestCase
         $this->registerMember();
         $this->login($this->client, self::PASSWORD);
         $oldCookies = $this->client->cookies();
-        $loggedIn = $this->client->get('login.php');
+        $loggedIn = $this->client->get('index.php');
         self::assertStringContainsString('action="logout.php"', $loggedIn->body);
 
         self::assertSame(405, $this->client->get('logout.php')->status);
@@ -293,10 +293,10 @@ final class AuthFlowTest extends TestCase
     {
         $this->registerMember();
         $this->login($this->client, self::PASSWORD);
-        self::assertStringContainsString('action="logout.php"', $this->client->get('login.php')->body);
+        self::assertStringContainsString('action="logout.php"', $this->client->get('index.php')->body);
 
         $this->pdo->exec('UPDATE members SET withdrawal_flag = 1');
 
-        self::assertStringNotContainsString('action="logout.php"', $this->client->get('login.php')->body);
+        self::assertStringNotContainsString('action="logout.php"', $this->client->get('index.php')->body);
     }
 }

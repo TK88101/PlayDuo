@@ -49,11 +49,30 @@ if (!is_array($recovery_codes)) {
         }
         function showStatus(text) { document.getElementById('codes-status').textContent = text; }
 
+        // navigator.clipboard は HTTPS と localhost でしか使えない。http:// ではこちらの方法でコピーする
+        function copyWithSelection(text) {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.readOnly = true;   // スマホでキーボードを出さない
+            area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+            document.body.appendChild(area);
+            area.focus({ preventScroll: true });
+            area.setSelectionRange(0, text.length);
+            var copied = false;
+            try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+            area.remove();
+            return copied;
+        }
+        function showCopyResult(copied) {
+            showStatus(copied ? 'コピーしました' : 'コピーできませんでした。書き写してください');
+        }
+
         document.getElementById('copy-codes').addEventListener('click', function () {
-            if (!navigator.clipboard) { showStatus('コピーできませんでした。書き写してください'); return; }
-            navigator.clipboard.writeText(codesText()).then(
-                function () { showStatus('コピーしました'); },
-                function () { showStatus('コピーできませんでした。書き写してください'); }
+            var text = codesText();
+            if (!navigator.clipboard) { showCopyResult(copyWithSelection(text)); return; }
+            navigator.clipboard.writeText(text).then(
+                function () { showCopyResult(true); },
+                function () { showCopyResult(copyWithSelection(text)); }
             );
         });
 

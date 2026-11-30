@@ -245,6 +245,17 @@ final class ShopFlowTest extends TestCase
         self::assertStringNotContainsString('href="purchase_confirm.php"', $cart->body);
     }
 
+    // ---- U06 ----
+
+    public function testLoggedInMemberOpeningLoginGoesToTop(): void
+    {
+        self::assertSame(200, $this->client->get('login.php')->status, '未ログインなら表示する');
+
+        $this->login();
+
+        self::assertRedirect($this->client->get('login.php'), 'index.php');   // U06-017
+    }
+
     // ---- U08〜U10 ----
 
     public function testPurchaseFlowRegistersOrderOnce(): void
