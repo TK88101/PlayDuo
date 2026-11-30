@@ -10,7 +10,6 @@ require_once __DIR__ . '/member_repo.php';
 
 const PASSWORD_CHECK_MAX_FAILURES = 5;
 const PASSWORD_CHECK_BLOCK_SECONDS = 600;
-const MYSQL_DUPLICATE_ENTRY = 1062;
 const CURRENT_PASSWORD_REQUIRED = '現在のパスワードを入力してください';
 const CURRENT_PASSWORD_WRONG = '現在のパスワードが正しくありません';
 const CURRENT_PASSWORD_THROTTLED = '現在のパスワードの入力に続けて失敗したため、しばらくしてからもう一度お試しください';

@@ -129,7 +129,7 @@ function purchase_snapshot_of(array $rows): array
  * U08「購入を確定する」：カートと商品をロック読みし、その結果だけで判定して
  * orders → order_details → carts（購入分）を 1 トランザクションで書く。
  * @param array<int, int> $snapshot
- * @return array{status: 'ok', order_id: int}|array{status: 'empty'|'ng'|'changed'}
+ * @return array{status: 'ok', order_id: int, order_no: string}|array{status: 'empty'|'ng'|'changed'}
  */
 function place_order(PDO $pdo, int $memberId, string $birthDate, array $snapshot, int $now): array
 {
@@ -145,9 +145,9 @@ function place_order(PDO $pdo, int $memberId, string $birthDate, array $snapshot
         if (purchase_snapshot_of($rows) !== $snapshot) {
             return ['status' => 'changed'];
         }
-        $orderId = create_order($pdo, $memberId, $rows, $now);
+        $order = create_order($pdo, $memberId, $rows, $now);
         delete_cart_items($pdo, $memberId, array_map('intval', array_column($rows, 'product_id')));
-        return ['status' => 'ok', 'order_id' => $orderId];
+        return ['status' => 'ok'] + $order;
     });
 }
 
@@ -188,21 +188,20 @@ function purchase_snapshot(array $session, mixed $token, int $now): ?array
     return $purchase['snapshot'];
 }
 
-function finish_purchase(array &$session, string $token, int $orderId): void
+function finish_purchase(array &$session, string $token, string $orderNo): void
 {
     unset($session['purchase']);
     $done = is_array($session['purchase_done'] ?? null) ? $session['purchase_done'] : [];
-    $done[$token] = $orderId;
+    $done[$token] = $orderNo;
     $session['purchase_done'] = array_slice($done, -PURCHASE_DONE_KEEP, null, true);
 }
 
-function finished_order_id(array $session, mixed $token): ?int
+function finished_order_number(array $session, mixed $token): ?string
 {
     if (!is_string($token)) {
         return null;
     }
-    $orderId = $session['purchase_done'][$token] ?? null;
-    return is_int($orderId) ? $orderId : null;
+    return parse_order_number($session['purchase_done'][$token] ?? null);
 }
 
 function clear_purchase(array &$session): void

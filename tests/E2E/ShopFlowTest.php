@@ -259,24 +259,47 @@ final class ShopFlowTest extends TestCase
 
         $token = $this->openConfirm();
         $res = $this->confirm($token);
-        $orderId = (int) $this->pdo->query('SELECT MAX(order_id) FROM orders')->fetchColumn();
-        self::assertRedirect($res, "purchase_complete.php?id={$orderId}");
+        $orderNo = (string) $this->pdo->query('SELECT order_no FROM orders')->fetchColumn();
+        self::assertRedirect($res, "purchase_complete.php?no={$orderNo}");
 
         // 受け入れ基準 3
         self::assertSame(1, ShopFixtures::count($this->pdo, 'orders'));
         self::assertSame(2, ShopFixtures::count($this->pdo, 'order_details'));
         self::assertSame(0, ShopFixtures::count($this->pdo, 'carts'));
 
-        $done = $this->client->get("purchase_complete.php?id={$orderId}");
+        $done = $this->client->get("purchase_complete.php?no={$orderNo}");
         self::assertStringContainsString('購入が完了しました', $done->body);
         self::assertStringContainsString('no-store', (string) $done->header('cache-control'), '注文内容をブラウザに残さない');
-        self::assertMatchesRegularExpression('/class="order-number">R\d{6}' . sprintf('%03d', $orderId) . '</', $done->body);
+        self::assertMatchesRegularExpression('/\AR\d{12}\z/', $orderNo);
+        self::assertStringContainsString('class="order-number">' . $orderNo . '<', $done->body);
         self::assertStringContainsString('href="mypage.php"', $done->body);
 
         // 受け入れ基準 4：同じ確認の再送でも注文は 1 件（同じ完了画面へ）
-        self::assertRedirect($this->confirm($token), "purchase_complete.php?id={$orderId}");
+        self::assertRedirect($this->confirm($token), "purchase_complete.php?no={$orderNo}");
         self::assertSame(1, ShopFixtures::count($this->pdo, 'orders'));
         self::assertSame(200, $this->client->get('mypage.php')->status, '暫定マイページ（準備中）');
+    }
+
+    public function testOrderNumberUnavailableShowsRetryMessageWithoutWriting(): void
+    {
+        ShopFixtures::addToCart($this->pdo, $this->adultId, 5);
+        $this->login();
+        $token = $this->openConfirm();
+        // 注文番号がすべて使用済みの状態を再現する
+        $this->pdo->exec("CREATE TRIGGER test_order_no_taken BEFORE INSERT ON orders FOR EACH ROW
+            SIGNAL SQLSTATE '23000' SET MESSAGE_TEXT = 'Duplicate entry', MYSQL_ERRNO = 1062");
+        try {
+            $res = $this->confirm($token);
+        } finally {
+            $this->pdo->exec('DROP TRIGGER IF EXISTS test_order_no_taken');
+        }
+
+        self::assertRedirect($res, 'purchase_confirm.php');
+        self::assertStringContainsString('少し時間をおいて、もう一度お試しください', $this->client->get('purchase_confirm.php')->body);
+        self::assertSame(0, ShopFixtures::count($this->pdo, 'orders'));
+        self::assertSame(1, ShopFixtures::count($this->pdo, 'carts'));
+        $this->confirm($this->openConfirm());
+        self::assertSame(1, ShopFixtures::count($this->pdo, 'orders'), '再試行で購入できる');
     }
 
     public function testStaleConfirmTokenGoesBackToConfirm(): void
@@ -338,10 +361,12 @@ final class ShopFlowTest extends TestCase
     public function testOtherMembersOrderIsNotFound(): void
     {
         $orderId = ShopFixtures::purchase($this->pdo, $this->childId, 5);
+        $orderNo = ShopFixtures::orderNumber($this->pdo, $orderId);
         $this->login();
 
-        self::assertSame(404, $this->client->get("purchase_complete.php?id={$orderId}")->status);
-        self::assertSame(404, $this->client->get('purchase_complete.php?id=abc')->status);
+        self::assertSame(404, $this->client->get("purchase_complete.php?no={$orderNo}")->status);
+        self::assertSame(404, $this->client->get('purchase_complete.php?no=abc')->status);
+        self::assertSame(404, $this->client->get("purchase_complete.php?id={$orderId}")->status, '通し番号の ID では開けない');
     }
 
     public function testPostWithoutCsrfIsRejected(): void

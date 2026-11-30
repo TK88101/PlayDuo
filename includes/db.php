@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+const MYSQL_DUPLICATE_ENTRY = 1062;   // 一意制約違反（SQLSTATE 23000 は外部キー違反も含むので番号で見る）
+
 // 環境変数 PLAYDUO_DB_* があれば config.php の値を上書きする（テスト時だけ設定。Apache では未設定）
 const DB_ENV_OVERRIDES = [
     'PLAYDUO_DB_HOST'     => 'host',

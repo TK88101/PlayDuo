@@ -5,6 +5,7 @@ require __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/shop.php';
 send_no_store_headers();
 
+const ORDER_NUMBER_UNAVAILABLE_MESSAGE = '注文を登録できませんでした。少し時間をおいて、もう一度お試しください';
 const CART_CHANGED_MESSAGE = 'カートの内容が変わりました。もう一度確認してください';
 
 $member = require_login($login_member, ['page' => 'purchase_confirm']);
@@ -14,9 +15,9 @@ if (is_post()) {
     verify_csrf_or_fail();
     $token = $_POST['confirm_token'] ?? null;
     // 確定済みの確認を再送した（連打・戻る→再送）：同じ完了画面へ
-    $doneOrderId = finished_order_id($_SESSION, $token);
-    if ($doneOrderId !== null) {
-        redirect("purchase_complete.php?id={$doneOrderId}");
+    $doneOrderNo = finished_order_number($_SESSION, $token);
+    if ($doneOrderNo !== null) {
+        redirect("purchase_complete.php?no={$doneOrderNo}");
     }
     $snapshot = purchase_snapshot($_SESSION, $token, time());
     if ($snapshot === null) {
@@ -24,10 +25,16 @@ if (is_post()) {
         redirect('purchase_confirm.php');
     }
 
-    $result = place_order(db(), $memberId, $member['birth_date'], $snapshot, time());
+    try {
+        $result = place_order(db(), $memberId, $member['birth_date'], $snapshot, time());
+    } catch (OrderNumberUnavailable $e) {
+        error_log('[playduo] ' . $e->getMessage());
+        flash_set($_SESSION, ORDER_NUMBER_UNAVAILABLE_MESSAGE);
+        redirect('purchase_confirm.php');
+    }
     if ($result['status'] === 'ok') {
-        finish_purchase($_SESSION, $token, $result['order_id']);
-        redirect("purchase_complete.php?id={$result['order_id']}");
+        finish_purchase($_SESSION, $token, $result['order_no']);
+        redirect("purchase_complete.php?no={$result['order_no']}");
     }
     clear_purchase($_SESSION);
     if ($result['status'] === 'ng') {

@@ -6,6 +6,8 @@ namespace PlayDuo\Tests\Support;
 
 use PDO;
 
+require_once __DIR__ . '/../../includes/order_repo.php';
+
 /**
  * 商品・会員・注文のテストデータ（playduo_test 専用。値はすべて架空）。
  * 商品は seed.sql と同じ 8 件の名称・価格・人数を使う（テスト仕様書の例と照合しやすくするため）。
@@ -82,7 +84,9 @@ final class ShopFixtures
     // 購入済みにする（注文 1 件に指定の商品をまとめる）
     public static function purchase(PDO $pdo, int $memberId, int ...$productIds): int
     {
-        $pdo->prepare('INSERT INTO orders (member_id, order_date) VALUES (?, ?)')->execute([$memberId, '2026-11-10 10:00:00']);
+        $orderDate = '2026-11-10 10:00:00';
+        $orderNo = format_order_number(self::count($pdo, 'orders') + 1, $orderDate);
+        $pdo->prepare('INSERT INTO orders (order_no, member_id, order_date) VALUES (?, ?, ?)')->execute([$orderNo, $memberId, $orderDate]);
         $orderId = (int) $pdo->lastInsertId();
         foreach ($productIds as $productId) {
             $pdo->prepare(
@@ -91,6 +95,14 @@ final class ShopFixtures
             )->execute([$orderId, $memberId, $productId]);
         }
         return $orderId;
+    }
+
+    // 保存されている注文番号
+    public static function orderNumber(PDO $pdo, int $orderId): string
+    {
+        $stmt = $pdo->prepare('SELECT order_no FROM orders WHERE order_id = ?');
+        $stmt->execute([$orderId]);
+        return (string) $stmt->fetchColumn();
     }
 
     public static function count(PDO $pdo, string $table): int

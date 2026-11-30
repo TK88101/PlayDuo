@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PlayDuo\Tests\Integration;
 
+use OrderNumberUnavailable;
 use PDO;
 use PDOException;
 use PHPUnit\Framework\TestCase;
@@ -145,8 +146,9 @@ final class ShopTest extends TestCase
         self::assertSame(1, ShopFixtures::count($this->pdo, 'orders'));
         self::assertSame(0, ShopFixtures::count($this->pdo, 'carts'));
 
-        $order = find_member_order($this->pdo, $this->memberId, $result['order_id']);
+        $order = find_member_order($this->pdo, $this->memberId, $result['order_no']);
         self::assertSame(db_datetime(self::NOW), $order['order']['order_date']);
+        self::assertMatchesRegularExpression('/\AR' . str_replace('-', '', substr(db_datetime(self::NOW), 2, 8)) . '[0-9]{6}\z/', $result['order_no']);
         self::assertSame(5780, $order['total']);
         self::assertSame(['ネオンサイト', 'ブロックフィールド開拓記'], array_column($order['items'], 'product_name'));
     }
@@ -210,6 +212,74 @@ final class ShopTest extends TestCase
         self::assertFalse($this->pdo->inTransaction());
     }
 
+    /** @return array{order_id: int, order_no: string} */
+    private function createOrderWith(int $productId, callable $suffix): array
+    {
+        $rows = [['product_id' => $productId, 'name' => 'テスト', 'price' => 100]];
+        return db_transaction($this->pdo, fn (): array => create_order($this->pdo, $this->memberId, $rows, self::NOW, $suffix));
+    }
+
+    public function testOrderNumberIsRedrawnWhenAlreadyUsed(): void
+    {
+        $first = $this->createOrderWith(ShopFixtures::BLOCKFIELD, static fn (): int => 7);
+        $queue = [7, 7, 8];
+        $second = $this->createOrderWith(ShopFixtures::NEONSIGHT, static function () use (&$queue): int {
+            return array_shift($queue);
+        });
+
+        self::assertStringEndsWith('000007', $first['order_no']);
+        self::assertStringEndsWith('000008', $second['order_no']);
+        self::assertSame([], $queue);
+        self::assertSame(2, ShopFixtures::count($this->pdo, 'orders'));
+        self::assertSame(2, ShopFixtures::count($this->pdo, 'order_details'));
+    }
+
+    public function testGivesUpAfterMaxAttemptsAndRollsBack(): void
+    {
+        $this->createOrderWith(ShopFixtures::BLOCKFIELD, static fn (): int => 7);
+        $calls = 0;
+
+        try {
+            $this->createOrderWith(ShopFixtures::NEONSIGHT, static function () use (&$calls): int {
+                $calls++;
+                return 7;
+            });
+            self::fail('OrderNumberUnavailable になること');
+        } catch (OrderNumberUnavailable) {
+            self::assertSame(ORDER_NO_MAX_ATTEMPTS, $calls);
+        }
+
+        self::assertSame(1, ShopFixtures::count($this->pdo, 'orders'));
+        self::assertFalse($this->pdo->inTransaction());
+    }
+
+    public function testOtherDbErrorsAreNotRetried(): void
+    {
+        $calls = 0;
+        $suffix = static function () use (&$calls): int {
+            return ++$calls;
+        };
+        $rows = [['product_id' => ShopFixtures::BLOCKFIELD, 'name' => 'テスト', 'price' => 100]];
+
+        try {
+            db_transaction($this->pdo, fn (): array => create_order($this->pdo, 99999, $rows, self::NOW, $suffix));
+            self::fail('外部キー違反が投げ直されること');
+        } catch (PDOException $e) {
+            self::assertSame(1452, $e->errorInfo[1] ?? null);
+        }
+        self::assertSame(1, $calls);
+    }
+
+    public function testSameSuffixIsAllowedOnAnotherDay(): void
+    {
+        $this->createOrderWith(ShopFixtures::BLOCKFIELD, static fn (): int => 7);
+        $rows = [['product_id' => ShopFixtures::NEONSIGHT, 'name' => 'テスト', 'price' => 100]];
+
+        $next = db_transaction($this->pdo, fn (): array => create_order($this->pdo, $this->memberId, $rows, self::NOW + 86400, static fn (): int => 7));
+
+        self::assertStringEndsWith('000007', $next['order_no']);
+    }
+
     public function testLockingCartReadBlocksConcurrentAddForSameMember(): void
     {
         // 排他の前提（Plan §2.6）：ロック読み中は、同じ会員のカートへの追加がコミットまで待たされる
@@ -233,11 +303,11 @@ final class ShopTest extends TestCase
     public function testFindMemberOrderOnlyReturnsOwnOrder(): void
     {
         $other = ShopFixtures::insertMember($this->pdo, 'b@example.com');
-        $orderId = ShopFixtures::purchase($this->pdo, $other, ShopFixtures::BLOCKFIELD);
+        $orderNo = ShopFixtures::orderNumber($this->pdo, ShopFixtures::purchase($this->pdo, $other, ShopFixtures::BLOCKFIELD));
 
-        self::assertNull(find_member_order($this->pdo, $this->memberId, $orderId));
-        self::assertNull(find_member_order($this->pdo, $this->memberId, 99999));
-        self::assertNotNull(find_member_order($this->pdo, $other, $orderId));
+        self::assertNull(find_member_order($this->pdo, $this->memberId, $orderNo));
+        self::assertNull(find_member_order($this->pdo, $this->memberId, 'R261130999999'));
+        self::assertNotNull(find_member_order($this->pdo, $other, $orderNo));
     }
 
     public function testUnexpectedNonDuplicateErrorOnAddIsRethrown(): void

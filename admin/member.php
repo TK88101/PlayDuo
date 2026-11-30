@@ -3,7 +3,6 @@
 declare(strict_types=1);
 require __DIR__ . '/../includes/admin_bootstrap.php';
 require_once __DIR__ . '/../includes/admin_member_repo.php';
-require_once __DIR__ . '/../includes/order_repo.php';
 require_once __DIR__ . '/../includes/age.php';
 require_admin($admin_id);
 
@@ -50,7 +49,7 @@ $profile = [
                 <?php foreach ($orders as $row): ?>
                     <tr class="purchase-row">
                         <td><?= h(display_date($row['order_date'])) ?></td>
-                        <td><a href="order.php?id=<?= h($row['order_id']) ?>"><?= h(format_order_number((int) $row['order_id'], $row['order_date'])) ?></a></td>
+                        <td><a href="order.php?id=<?= h($row['order_id']) ?>"><?= h($row['order_no']) ?></a></td>
                         <td><?= h($row['product_name']) ?></td>
                         <td><?= h(yen($row['price'])) ?></td>
                     </tr>

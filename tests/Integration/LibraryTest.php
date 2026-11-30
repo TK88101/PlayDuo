@@ -48,7 +48,7 @@ final class LibraryTest extends TestCase
             [[$new, ShopFixtures::NEONSIGHT], [$new, ShopFixtures::BLOCKFIELD], [$old, ShopFixtures::CLOUDPATH]],
             array_map(static fn (array $r): array => [(int) $r['order_id'], (int) $r['product_id']], $rows),
         );
-        self::assertSame('R261002' . sprintf('%03d', $new), $rows[0]['order_number']);
+        self::assertSame(ShopFixtures::orderNumber($this->pdo, $new), $rows[0]['order_number']);
     }
 
     public function testShowsPurchaseTimeNameAndPriceEvenAfterProductChanges(): void

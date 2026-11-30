@@ -4,7 +4,6 @@ declare(strict_types=1);
 require __DIR__ . '/../includes/admin_bootstrap.php';
 require_once __DIR__ . '/../includes/admin_order_repo.php';
 require_once __DIR__ . '/../includes/admin_member_repo.php';
-require_once __DIR__ . '/../includes/order_repo.php';
 require_admin($admin_id);
 
 $page_title = '注文管理';
@@ -44,7 +43,7 @@ foreach (['date_from', 'date_to', 'member', 'product'] as $field) {
         <tbody>
             <?php foreach ($orders as $order): ?>
                 <tr class="order-row">
-                    <td><?= h(format_order_number((int) $order['order_id'], $order['order_date'])) ?></td>
+                    <td><?= h($order['order_no']) ?></td>
                     <td><?= h(member_code((int) $order['member_id'])) ?></td>
                     <td><?= h($order['member_name']) ?></td>
                     <td><?= h(display_datetime($order['order_date'])) ?></td>

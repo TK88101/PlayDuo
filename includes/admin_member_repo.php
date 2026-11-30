@@ -39,7 +39,7 @@ function find_member_detail(PDO $pdo, int $memberId): ?array
 function member_purchases(PDO $pdo, int $memberId): array
 {
     $stmt = $pdo->prepare(
-        'SELECT o.order_id, o.order_date, d.product_id, d.product_name, d.price
+        'SELECT o.order_id, o.order_no, o.order_date, d.product_id, d.product_name, d.price
          FROM orders o JOIN order_details d ON d.order_id = o.order_id
          WHERE o.member_id = ?
          ORDER BY o.order_date DESC, o.order_id DESC, d.product_id',

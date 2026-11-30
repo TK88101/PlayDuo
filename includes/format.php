@@ -141,7 +141,7 @@ function checked(bool $on): string
     return $on ? ' checked' : '';
 }
 
-// URL の id（商品・注文）：正の整数だけ。それ以外は null
+// URL の id（商品・会員・管理画面の注文）：正の整数だけ。それ以外は null
 function parse_positive_int(mixed $value): ?int
 {
     if (!is_string($value) || !ctype_digit($value) || strlen($value) > ID_MAX_DIGITS) {

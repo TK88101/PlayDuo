@@ -5,16 +5,15 @@ require __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/shop.php';
 send_no_store_headers();   // 注文内容を共用 PC のブラウザ履歴に残さない
 
-$order_id = parse_positive_int($_GET['id'] ?? null);
-$member = require_login($login_member, $order_id === null ? ['page' => 'cart'] : ['page' => 'purchase_complete', 'id' => $order_id]);
-$found = $order_id === null ? null : find_member_order(db(), (int) $member['member_id'], $order_id);
+$order_number = parse_order_number($_GET['no'] ?? null);
+$member = require_login($login_member, $order_number === null ? ['page' => 'cart'] : ['page' => 'purchase_complete', 'no' => $order_number]);
+$found = $order_number === null ? null : find_member_order(db(), (int) $member['member_id'], $order_number);
 if ($found === null) {
     $not_found_message = 'この注文は見つかりません';
     require __DIR__ . '/includes/not_found.php';
 }
 $order = $found['order'];
 $order_items = $found['items'];
-$order_number = format_order_number((int) $order['order_id'], $order['order_date']);
 $page_title = '購入完了';
 ?>
 <?php include __DIR__ . '/includes/header.php'; ?>
