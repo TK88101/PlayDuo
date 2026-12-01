@@ -293,6 +293,11 @@
         margin: 0;
     }
 
+    .image-viewer img {
+        width: calc(100% - 24px);
+        height: calc(100% - 140px);
+    }
+
     .product-info h1 {
         font-size: 24px;
     }

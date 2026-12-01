@@ -520,6 +520,80 @@ table:has(.product-row) td {
     background: #d9d9d9;
 }
 
+.screenshot-link {
+    display: block;
+    border-radius: 4px;
+    cursor: zoom-in;
+    transition: box-shadow 0.3s;
+}
+
+.screenshot-link:hover {
+    box-shadow: 4px 4px 10px #777;
+}
+
+/* U03 画像ビューワー：dialog 自体を全画面の暗い背景にする */
+.image-viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: rgba(29, 29, 36, 0.9);
+    cursor: zoom-out;
+    opacity: 0;
+    transition: opacity 0.2s, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+}
+
+.image-viewer[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+}
+
+@starting-style {
+    .image-viewer[open] {
+        opacity: 0;
+    }
+}
+
+.image-viewer img {
+    width: calc(100% - 200px);
+    height: calc(100% - 100px);
+    object-fit: contain;
+}
+
+.image-viewer-close {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: white;
+    font-size: 40px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* 拡大中は後ろの画面をスクロールさせない */
+body:has(.image-viewer[open]) {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .image-viewer,
+    .screenshot-link {
+        transition: none;
+    }
+}
+
 .product-description h2 {
     margin: 20px 0 6px;
     color: #111;
