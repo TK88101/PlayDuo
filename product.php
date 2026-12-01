@@ -52,7 +52,7 @@ if ($login_member !== null) {
         <img id="main-image" src="assets/games/<?= h($product['image']) ?>" alt="<?= h($product['name']) ?>">
         <ul class="screenshots">
             <?php foreach (['screenshot1', 'screenshot2', 'screenshot3'] as $col): ?>
-                <li><img src="assets/games/<?= h($product[$col]) ?>" alt="スクリーンショット"></li>
+                <li><a class="screenshot-link" href="assets/games/<?= h($product[$col]) ?>"><img src="assets/games/<?= h($product[$col]) ?>" alt="スクリーンショット（クリックで拡大）"></a></li>
             <?php endforeach; ?>
         </ul>
         <section class="product-description">
@@ -105,6 +105,13 @@ if ($login_member !== null) {
         </section>
     </div>
 </div>
+
+<!-- 画像ビューワー：スクリーンショットの拡大表示（開閉は assets/js/image_viewer.js） -->
+<dialog id="image-viewer" class="image-viewer" aria-label="スクリーンショットの拡大表示">
+    <button type="button" class="image-viewer-close" aria-label="閉じる">&times;</button>
+    <img id="image-viewer-img" alt="スクリーンショット（拡大）">
+</dialog>
+<script src="assets/js/image_viewer.js" defer></script>
 
 <?php if ($added && $cart_summary !== null): ?>
     <div id="cart-added" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cart-added-title">

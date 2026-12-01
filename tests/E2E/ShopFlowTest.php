@@ -142,6 +142,15 @@ final class ShopFlowTest extends TestCase
         self::assertSame(404, $this->client->get('product.php?id=4')->status, 'Q25：非公開は 404');
     }
 
+    public function testProductDetailHasImageViewerForThreeScreenshots(): void
+    {
+        $page = $this->client->get('product.php?id=5');
+        self::assertSame(3, preg_match_all('#<a class="screenshot-link" href="assets/games/[^"]+">#', $page->body));
+        self::assertStringContainsString('<dialog id="image-viewer"', $page->body);
+        self::assertStringContainsString('src="assets/js/image_viewer.js"', $page->body);
+        self::assertSame(200, $this->client->get('assets/js/image_viewer.js')->status);
+    }
+
     public function testGuestAddToCartGoesToLoginAndReturnsToTheProduct(): void
     {
         self::assertRedirect($this->addToCart(5), 'login.php');
