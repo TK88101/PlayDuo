@@ -470,6 +470,11 @@ final class U14U15U16AccountRecoveryTest extends SpecTestCase
         }
         self::assertSame('password', $this->field('current_password')->attribute('type'));
         self::assertFalse($this->field('agree')->isSelected(), '同意チェックは初期未選択');
+        $toggle = $this->web->script(
+            'var box = document.querySelector("[name=current_password]").closest(".field");'
+            . ' return !!box.querySelector(\'button[aria-label*="表示"], button[aria-pressed], .password-toggle, [class*="toggle"]\');',
+        );
+        self::assertTrue($toggle === true, '現在のパスワード欄に表示切替（目のアイコン）');
     }
 
     public function test_U16_002(): void
