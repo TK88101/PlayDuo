@@ -227,4 +227,12 @@ final class ValidationTest extends TestCase
 
         self::assertSame(['new_password_confirm'], array_keys($errors));
     }
+
+    // U04-005：パスワードだけを空にしたとき、確認用には「一致しません」を出さない（U13・U15 も同じ関数）
+    public function testEmptyPasswordReportsOnlyThePasswordField(): void
+    {
+        $errors = validate_new_password('', 'abcd1234', 'password', 'password_confirm');
+
+        self::assertSame(['password'], array_keys($errors));
+    }
 }

@@ -200,7 +200,8 @@ function validate_new_password(
 
     if ($confirm === '') {
         $errors[$confirmField] = '確認用のパスワードを入力してください';
-    } elseif ($password !== $confirm) {
+    } elseif ($password !== '' && $password !== $confirm) {
+        // パスワードが空のときは比べない（U04-005：空にした欄のエラーだけを出す）
         $errors[$confirmField] = 'パスワードが一致しません';
     }
     return $errors;
