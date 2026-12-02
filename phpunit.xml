@@ -6,7 +6,9 @@
          executionOrder="default"
          failOnRisky="true"
          failOnWarning="true"
-         cacheDirectory=".phpunit.cache">
+         cacheDirectory=".phpunit.cache"
+         defaultTestSuite="Unit,Integration,E2E">
+    <!-- Spec（テスト仕様書の実施。Safari を操作する）は既定では動かさない。README の「テスト仕様書の実施」の手順で実行 -->
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
@@ -16,6 +18,9 @@
         </testsuite>
         <testsuite name="E2E">
             <directory>tests/E2E</directory>
+        </testsuite>
+        <testsuite name="Spec">
+            <directory>tests/Spec</directory>
         </testsuite>
     </testsuites>
     <source>
