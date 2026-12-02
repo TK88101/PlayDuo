@@ -8,6 +8,7 @@ require_once __DIR__ . '/admin_upload.php';
 require_once __DIR__ . '/admin_product_save.php';
 
 const PRODUCT_DRAFT_KEY = 'admin_product_draft';
+const UPLOAD_DISPLAY_NAME_MAX = 100;   // 確認画面に出す元のファイル名の最大文字数
 const PRODUCT_FILE_LABELS = [
     'image' => 'カバー画像', 'screenshot1' => 'スクリーンショット1', 'screenshot2' => 'スクリーンショット2',
     'screenshot3' => 'スクリーンショット3', 'game_file' => '配布ファイル',
@@ -80,9 +81,23 @@ function collect_product_files(array $files, array $kept, bool $isNew, string $t
         if (isset($kept[$field])) {
             discard_stashed($tmpDir, [$kept[$field]['name']]);
         }
-        $result['files'][$field] = ['name' => stash_upload($upload['tmp'], $tmpDir, $move), 'ext' => $checked['ext']];
+        $result['files'][$field] = [
+            'name' => stash_upload($upload['tmp'], $tmpDir, $move), 'ext' => $checked['ext'],
+            'original' => upload_display_name($files[$field]['name'] ?? null, $checked['ext']),
+        ];
     }
     return $result;
+}
+
+/**
+ * 確認画面（A07）に出す元のファイル名。保存には使わない（保存名はサーバーで決める）。
+ * パス部分と制御文字を除き、長すぎる名前は切る。名前が無ければ拡張子だけの仮名にする
+ */
+function upload_display_name(mixed $name, string $ext): string
+{
+    $base = is_string($name) ? (string) preg_replace('/[\x00-\x1F\x7F]/u', '', basename(str_replace('\\', '/', $name))) : '';
+    $base = mb_substr(trim($base), 0, UPLOAD_DISPLAY_NAME_MAX);
+    return $base !== '' ? $base : "（名前なし）.{$ext}";
 }
 
 /** @return array{ext?: string, error?: string} */

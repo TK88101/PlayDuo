@@ -252,4 +252,41 @@ final class AdminProductEditFlowTest extends TestCase
         self::assertRedirect($guest->get('admin/product_edit.php'), 'login.php');
         self::assertRedirect($guest->get('admin/product_confirm.php'), 'login.php');
     }
+
+    // A07-001：確認画面に元のファイル名・画像のプレビュー・状態を出す
+    public function testConfirmShowsOriginalNamesStatusAndImagePreviews(): void
+    {
+        $files = self::allFiles();
+        $files['image'][0] = 'カバー<b>.png';
+        self::assertRedirect($this->postEdit('admin/product_edit.php', self::fields(), $files), 'product_confirm.php');
+
+        $page = $this->admin->get('admin/product_confirm.php');
+        $text = self::text($page->body);
+        self::assertStringContainsString('カバー&lt;b&gt;.png', $page->body, '元のファイル名（エスケープ済み）');
+        self::assertStringContainsString('game.zip', $text, '配布ファイル名');
+        self::assertStringContainsString('公開中（登録すると公開されます）', $text, '状態（要確認 Q10）');
+        foreach (['image', 'screenshot1', 'screenshot2', 'screenshot3'] as $field) {
+            self::assertStringContainsString("src=\"product_preview.php?field={$field}\"", $page->body, "{$field} のプレビュー");
+        }
+    }
+
+    // プレビューは「管理者・自分の今のドラフト・画像の欄」だけ。任意のパスや配布 ZIP は返さない
+    public function testPreviewReturnsOnlyImagesOfTheCurrentDraft(): void
+    {
+        self::assertSame(404, $this->admin->get('admin/product_preview.php?field=image')->status, 'ドラフトが無ければ 404');
+
+        $this->postEdit('admin/product_edit.php', self::fields(), self::allFiles());
+        $image = $this->admin->get('admin/product_preview.php?field=image');
+        self::assertSame(200, $image->status);
+        self::assertSame('image/png', $image->header('content-type'));
+        self::assertSame('nosniff', $image->header('x-content-type-options'));
+        self::assertStringContainsString('no-store', (string) $image->header('cache-control'));
+        self::assertSame("\x89PNG", substr($image->body, 0, 4));
+
+        foreach (['game_file', '../../config/config.php', '', 'image[]'] as $field) {
+            self::assertSame(404, $this->admin->get('admin/product_preview.php?field=' . rawurlencode($field))->status, "field={$field}");
+        }
+        $guest = new HttpClient(AppServer::baseUrl());
+        self::assertRedirect($guest->get('admin/product_preview.php?field=image'), 'login.php');
+    }
 }

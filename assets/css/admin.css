@@ -573,6 +573,16 @@ body.admin {
     font-size: 13px;
 }
 
+/* A07 確認画面の画像プレビュー（ファイル名の下に小さく出す） */
+.admin-confirm .confirm-preview {
+    display: block;
+    max-width: 160px;
+    max-height: 90px;
+    margin-top: 4px;
+    border: 1px solid #ddd;
+    object-fit: contain;
+}
+
 .admin-confirm dt,
 .admin-confirm dd {
     margin: 0;

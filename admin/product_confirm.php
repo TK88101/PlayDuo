@@ -57,9 +57,30 @@ $rows = [
     <?php endforeach; ?>
     <dt>説明文</dt><dd class="description"><?= nl2br(h($input['description'])) ?></dd>
     <?php foreach (PRODUCT_FILE_LABELS as $field => $label): ?>
+        <?php
+        $new_file = $draft['files'][$field] ?? null;
+        $is_image = $field !== PRODUCT_ZIP_FIELD;
+        $saved_path = $product === null ? null : (string) ($is_image ? $product[$field] : $product['file_path']);
+        ?>
         <dt><?= h($label) ?></dt>
-        <dd><?= isset($draft['files'][$field]) ? '新しいファイルを選択済み' : '変更なし' ?></dd>
+        <dd>
+            <?php if ($new_file !== null): ?>
+                <!-- 今回選んだファイル（元の名前と、画像はプレビュー：A07-001） -->
+                <span class="file-name"><?= h($new_file['original'] ?? '新しいファイル') ?></span>
+                <?php if ($is_image): ?>
+                    <img class="confirm-preview" src="product_preview.php?field=<?= h($field) ?>" alt="<?= h($label) ?>のプレビュー">
+                <?php endif; ?>
+            <?php else: ?>
+                <span class="file-name">変更なし（登録済み：<?= h(basename((string) $saved_path)) ?>）</span>
+                <?php if ($is_image && $saved_path !== null): ?>
+                    <img class="confirm-preview" src="../assets/games/<?= h($saved_path) ?>" alt="<?= h($label) ?>">
+                <?php endif; ?>
+            <?php endif; ?>
+        </dd>
     <?php endforeach; ?>
+    <!-- 状態（要確認 Q10：新規は登録すると公開。編集は今の状態のまま。切り替えは A03 から） -->
+    <dt>状態</dt>
+    <dd><?= $is_new ? '公開中（登録すると公開されます）' : h(public_status_label($product)) ?></dd>
 </dl>
 <form method="post" action="" class="dialog-actions">
     <input type="hidden" name="csrf_token" value="<?= h($csrf_token) ?>">

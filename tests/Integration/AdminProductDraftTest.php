@@ -154,6 +154,22 @@ final class AdminProductDraftTest extends TestCase
         );
     }
 
+    // A07-001：確認画面に出すため、選んだファイルの元の名前を（パスを除いて）覚える
+    public function testCollectRemembersTheOriginalFileName(): void
+    {
+        $yes = static fn (string $p): bool => true;
+        $copy = static fn (string $from, string $to): bool => copy($from, $to);
+        $files = [
+            'image' => ['name' => '../secret/カバー.png'] + self::upload($this->pngFile()),
+            'game_file' => ['name' => "game\0<b>.zip"] + self::upload($this->zipFile()),
+        ];
+
+        $result = collect_product_files($files, [], true, $this->tmp, $yes, $copy);
+
+        self::assertSame('カバー.png', $result['files']['image']['original']);
+        self::assertSame('game<b>.zip', $result['files']['game_file']['original'], '制御文字は除く（表示時は h() でエスケープ）');
+    }
+
     public function testCollectKeepsPreviousFilesAndReplacesOnlyNewOnes(): void
     {
         $yes = static fn (string $p): bool => true;

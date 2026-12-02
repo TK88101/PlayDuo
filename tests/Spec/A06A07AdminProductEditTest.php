@@ -706,6 +706,13 @@ final class A06A07AdminProductEditTest extends AdminSpecTestCase
             'Windows・Mac', 'できる', 'カバー画像', 'スクリーンショット', 'game.zip', '状態', '公開'] as $text) {
             self::assertStringContainsString($text, $body, "A07：{$text}");
         }
+        self::assertStringContainsString('公開中（登録すると公開されます）', $body, '状態');
+        foreach (['image', 'screenshot1', 'screenshot2', 'screenshot3'] as $field) {
+            self::assertTrue((bool) $this->web->script(
+                'var i = document.querySelector(\'img[src="product_preview.php?field=\' + arguments[0] + \'"]\'); return !!i && i.complete && i.naturalWidth > 0;',
+                [$field],
+            ), "{$field} の画像プレビューが表示される");
+        }
     }
 
     public function test_A07_002(): void
