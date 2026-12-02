@@ -91,6 +91,7 @@ $status_label = $is_new ? '公開中（登録すると公開されます）' : p
         <label>説明文 <textarea name="description" maxlength="2000" rows="6"><?= h($old['description']) ?></textarea></label>
         <?= error_html($errors, 'description') ?>
         <?php include __DIR__ . '/../includes/admin_file_field.php'; /* game_file */ ?>
+        <p class="note">※配布ファイル（ZIP 形式）は、購入した会員だけがマイページからダウンロードできます</p>
     </section>
     <section class="form-multi">
         <h2>マルチプレイ情報（検索・比較に使う項目）</h2>
