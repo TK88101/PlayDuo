@@ -39,7 +39,8 @@ final class AppServer
         $docRoot = dirname(__DIR__, 2);
         $logFile = sys_get_temp_dir() . '/playduo-test-server.log';
         $process = proc_open(
-            [PHP_BINARY, '-S', "127.0.0.1:{$port}", '-t', $docRoot],
+            // アップロードの上限は XAMPP（本番想定）と同じ 40M にそろえる（brew の PHP は既定 2M／8M で、画像・ZIP の上限テストが測れない）
+            [PHP_BINARY, '-d', 'upload_max_filesize=40M', '-d', 'post_max_size=40M', '-S', "127.0.0.1:{$port}", '-t', $docRoot],
             [0 => ['file', '/dev/null', 'r'], 1 => ['file', $logFile, 'a'], 2 => ['file', $logFile, 'a']],
             $pipes,
             $docRoot,

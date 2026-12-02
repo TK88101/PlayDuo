@@ -26,3 +26,7 @@ COM-005	判断を含むOK	ヘッダーに検索ボックスがある画面（ト
 COM-007	要判断	Safari 27.2（macOS）で SC-001 を通して OK。Chrome・Edge・iPhone の Safari は未実施（自動操作の環境なし）。実施不能（理由：環境なし）とするか、手動で追加実施するかは要判断
 COM-010	備考	テスト環境（php -S）ではシステム情報は出ない（OK）。参考：XAMPP の Apache では既定の 404・403 画面に「Apache/2.4.56 (Unix) OpenSSL/1.1.1t PHP/8.2.4」が表示される。lolipop の表示は未確認（本番での確認が必要）
 COM-012	備考	Safari の WebDriver で session Cookie の属性を読み取り、HttpOnly・SameSite=Lax・Secure なし（HTTP）を確認。自動補助の証跡：AuthFlowTest::testLoginRegeneratesSessionAndSetsSecureCookieFlags
+A02-001	判断を含むOK	会員管理カードの説明は「会員の登録情報を確認」「会員ごとの購入履歴を確認」（仕様書は括弧内で「登録情報・購入履歴の確認」と要約）。内容は一致として扱った
+A04-005	備考	「会員A」は管理画面仕様書の会員マスタに無いため、g01 未購入の M0003 でログインして確認した
+A04-006	備考	仕様書の購入者 M0004 は退会済みでログインできないため、g01 の購入を有効会員 M0002 に追加して確認した（テストデータの矛盾：要確認）
+A05-005	備考	g07 の購入者 M0004 は退会済みのため、M0002 の購入を追加して履歴・ダウンロードの維持を確認した

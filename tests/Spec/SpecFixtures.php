@@ -72,6 +72,58 @@ final class SpecFixtures
         self::purchase($pdo, 'E', '2026-09-29 18:30:00', self::THOUSAND);
     }
 
+    /** 管理画面仕様書「5. テストデータ」の会員（M0001〜M0005＝member_id 1〜5）：氏名・メール・生年月日・退会済みか */
+    public const ADMIN_MEMBERS = [
+        ['山田 花子', 'm0001@example.com', '2005-04-12', false],
+        ['佐藤 健', 'm0002@example.com', '1998-08-20', false],
+        ['鈴木 葵', 'm0003@example.com', '2010-02-20', false],
+        ['高橋 蓮', 'm0004@example.com', '2001-01-15', true],
+        ['田中 陽菜', 'm0005@example.com', '1995-12-03', false],
+    ];
+
+    /** 管理画面仕様書の注文マスタ：注文番号 => [会員番号, 注文日時, 商品 ID...] */
+    public const ADMIN_ORDERS = [
+        'R260925893025' => [2, '2026-09-25 11:00:00', self::BAYLINE],
+        'R260928160742' => [1, '2026-09-28 15:30:00', self::TWINMOON],
+        'R260929715308' => [4, '2026-09-29 20:10:00', self::IRONLINE, self::ARENA],
+        'R261001039564' => [5, '2026-10-01 09:45:00', self::THOUSAND],
+        'R261002482917' => [1, '2026-10-02 13:20:00', self::BLOCKFIELD, self::NEONSIGHT],
+    ];
+
+    /**
+     * 管理画面のテスト用データ（管理画面仕様書の会員マスタ・注文マスタ。g07 アリーナ・ゼロは非公開）。
+     * TRUNCATE 直後に呼ぶ前提（member_id が 1 から振られ、M0001〜M0005 と一致する）
+     */
+    public static function loadAdmin(PDO $pdo): void
+    {
+        self::insertProducts($pdo);
+        $pdo->prepare('UPDATE products SET public_flag = 0 WHERE product_id = ?')->execute([self::ARENA]);
+        $pdo->prepare('INSERT INTO admins (login_id, password) VALUES (?, ?)')
+            ->execute([self::ADMIN_ID, self::hash(self::ADMIN_PASSWORD)]);
+        $member = $pdo->prepare(
+            'INSERT INTO members (name, email, password, birth_date, nickname, phone, totp_secret, withdrawal_flag, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        );
+        foreach (self::ADMIN_MEMBERS as $i => [$name, $email, $birth, $withdrawn]) {
+            $member->execute([$name, $email, self::hash(self::PASSWORD), $birth, null, '090-1234-000' . ($i + 1),
+                self::MEMBERS['A'][3], $withdrawn ? 1 : 0, sprintf('2026-08-%02d 10:00:00', $i + 1)]);
+        }
+        $order = $pdo->prepare('INSERT INTO orders (order_no, member_id, order_date) VALUES (?, ?, ?)');
+        $detail = $pdo->prepare(
+            'INSERT INTO order_details (order_id, product_id, member_id, product_name, price)
+             SELECT ?, product_id, ?, name, price FROM products WHERE product_id = ?',
+        );
+        foreach (self::ADMIN_ORDERS as $orderNo => $row) {
+            [$memberId, $date] = $row;
+            $productIds = array_slice($row, 2);
+            $order->execute([$orderNo, $memberId, $date]);
+            $orderId = (int) $pdo->lastInsertId();
+            foreach ($productIds as $productId) {
+                $detail->execute([$orderId, $memberId, $productId]);
+            }
+        }
+    }
+
     public static function memberId(PDO $pdo, string $key): int
     {
         $stmt = $pdo->prepare('SELECT member_id FROM members WHERE email = ?');
