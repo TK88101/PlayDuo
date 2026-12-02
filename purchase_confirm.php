@@ -38,12 +38,15 @@ if (is_post()) {
     }
     clear_purchase($_SESSION);
     if ($result['status'] === 'ng') {
+        // カートから消えた商品が購入できなくなっていた場合も U09 で見せる（U08-006）
+        remember_purchase_ng($_SESSION, $result['ng_product_ids'] ?? []);
         redirect('purchase_error.php');
     }
     flash_set($_SESSION, CART_CHANGED_MESSAGE);
     redirect($result['status'] === 'empty' ? 'cart.php' : 'purchase_confirm.php');
 }
 
+forget_purchase_ng($_SESSION);   // 確認画面を開き直したら、前回の U09 の記録は使わない
 $rows = cart_rows(db(), $memberId);
 if ($rows === []) {
     redirect('cart.php');

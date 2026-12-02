@@ -339,6 +339,14 @@ final class U07U08U09U10PurchaseTest extends SpecTestCase
         $this->confirmPurchase();
         self::assertSame(1, $this->orderCount('A'), '注文は登録されない');
         self::assertSame('purchase_error.php', $this->path(), 'U09 に遷移する（実際の画面：' . $this->path() . '／' . implode(' ', array_map(static fn ($e) => $e->text(), $this->web->findAll('.message'))) . '）');
+        self::assertStringContainsString('ブロックフィールド開拓記', $this->body(), 'U09 に対象商品が出る');
+        self::assertStringContainsString('購入済み', $this->body(), '理由は購入済み');
+        // カートは空なので、削除しても 0 件で安全にカートへ戻る
+        $this->press('対象商品を削除してカートへ');
+        self::assertSame('cart.php', $this->path());
+        self::assertSame(1, $this->orderCount('A'), '注文は 1 件のまま');
+        $this->open('purchase_error.php');
+        self::assertSame('cart.php', $this->path(), '削除後は U09 を再表示しない');
     }
 
     public function test_U08_007(): void

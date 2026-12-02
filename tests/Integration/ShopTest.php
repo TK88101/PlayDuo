@@ -160,8 +160,30 @@ final class ShopTest extends TestCase
 
         $again = place_order($this->pdo, $this->memberId, self::ADULT, $snapshot, self::NOW);
 
-        self::assertSame(['status' => 'empty'], $again);
+        // U08-006（要確認 Q11）：確認した商品が購入済みになっていれば、カートが空でも ng（U09 へ）
+        self::assertSame(['status' => 'ng', 'ng_product_ids' => [ShopFixtures::BLOCKFIELD]], $again);
         self::assertSame(1, ShopFixtures::count($this->pdo, 'orders'));
+    }
+
+    public function testEmptyCartWithStillBuyableSnapshotIsEmpty(): void
+    {
+        $snapshot = $this->fillCart(ShopFixtures::BLOCKFIELD);
+        delete_cart_items($this->pdo, $this->memberId, [ShopFixtures::BLOCKFIELD]);   // 別タブでカートから消した
+
+        self::assertSame(['status' => 'empty'], place_order($this->pdo, $this->memberId, self::ADULT, $snapshot, self::NOW));
+    }
+
+    public function testChangedCartWithSnapshotItemPurchasedElsewhereIsNg(): void
+    {
+        $snapshot = $this->fillCart(ShopFixtures::BLOCKFIELD, ShopFixtures::NEONSIGHT);
+        // 別ブラウザでブロックフィールドだけ購入済みになり、カートからも消えた
+        ShopFixtures::purchase($this->pdo, $this->memberId, ShopFixtures::BLOCKFIELD);
+        delete_cart_items($this->pdo, $this->memberId, [ShopFixtures::BLOCKFIELD]);
+
+        $result = place_order($this->pdo, $this->memberId, self::ADULT, $snapshot, self::NOW);
+
+        self::assertSame(['status' => 'ng', 'ng_product_ids' => [ShopFixtures::BLOCKFIELD]], $result);
+        self::assertSame(1, ShopFixtures::count($this->pdo, 'orders'), '新しい注文は入らない');
     }
 
     public function testPlaceOrderRejectsUnbuyableWithoutWriting(): void

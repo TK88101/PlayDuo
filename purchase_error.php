@@ -9,18 +9,25 @@ $memberId = (int) $member['member_id'];
 
 if (is_post()) {
     verify_csrf_or_fail();
+    // カートに無い（別ブラウザで購入してカートから消えた）商品は消すものが無いので、記録だけ捨ててカートへ
     remove_unbuyable_items(db(), $memberId, $member['birth_date'], time());
+    forget_purchase_ng($_SESSION);
     redirect('cart.php');
 }
 
-$view = cart_view(cart_rows(db(), $memberId), $member['birth_date'], time());
-$ng_items = $view['ng_items'];
-if ($ng_items === []) {
-    redirect('cart.php');   // U09-011
-}
-$reason_counts = array_count_values(array_column($ng_items, 'reason'));
+$cart_rows = cart_rows(db(), $memberId);
+$view = cart_view($cart_rows, $member['birth_date'], time());
 // 商品カード（画像・タグ・価格）を出すため、購入できない商品は items 側の行を使う
 $ng_rows = array_values(array_filter($view['items'], static fn (array $item): bool => !$item['can_buy']));
+// 確定時に見つかった「カートから消えたが購入できなくなった商品」も、表示の時点で判定し直して加える（U08-006）
+$cart_ids = array_map('intval', array_column($cart_rows, 'product_id'));
+$ng_rows = [...$ng_rows, ...remembered_ng_items(db(), $_SESSION, $memberId, $member['birth_date'], $cart_ids, time())];
+if ($ng_rows === []) {
+    forget_purchase_ng($_SESSION);
+    redirect('cart.php');   // U09-011
+}
+$ng_items = array_map(static fn (array $row): array => ['name' => $row['name'], 'reason' => $row['reason']], $ng_rows);
+$reason_counts = array_count_values(array_column($ng_items, 'reason'));
 $page_title = '購入できない商品の確認';
 ?>
 <?php include __DIR__ . '/includes/header.php'; ?>

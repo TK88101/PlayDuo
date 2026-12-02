@@ -25,6 +25,27 @@ function cart_rows(PDO $pdo, int $memberId, bool $lock = false): array
     return $stmt->fetchAll();
 }
 
+/**
+ * カートを通さずに、指定の商品を cart_rows と同じ列で読む（確認画面で見せた商品が、カートから消えた後に
+ * 購入できなくなっていないかを確かめるため：U08-006）
+ * @param list<int> $productIds
+ */
+function product_rows_for_member(PDO $pdo, int $memberId, array $productIds): array
+{
+    if ($productIds === []) {
+        return [];
+    }
+    $stmt = $pdo->prepare(
+        'SELECT p.product_id, p.name, p.image, p.price, p.min_players, p.max_players,'
+        . ' p.play_style, p.os_windows, p.os_mac, p.crossplay_flag, p.age_rating, p.public_flag,'
+        . ' EXISTS (SELECT 1 FROM order_details d WHERE d.member_id = ? AND d.product_id = p.product_id) AS purchased'
+        . ' FROM products p WHERE p.product_id IN (' . implode(', ', array_fill(0, count($productIds), '?')) . ')'
+        . ' ORDER BY p.product_id',
+    );
+    $stmt->execute([$memberId, ...$productIds]);
+    return $stmt->fetchAll();
+}
+
 function cart_count(PDO $pdo, int $memberId): int
 {
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM carts WHERE member_id = ?');

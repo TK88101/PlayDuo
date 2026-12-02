@@ -129,26 +129,82 @@ function purchase_snapshot_of(array $rows): array
  * U08「購入を確定する」：カートと商品をロック読みし、その結果だけで判定して
  * orders → order_details → carts（購入分）を 1 トランザクションで書く。
  * @param array<int, int> $snapshot
+ * カートが空・確認時から変わった場合でも、確認時の商品が購入できなくなっていれば ng（要確認 Q11・U08-006）。
+ * その商品はカートに無いことがあるので、U09 で見せるために ng_product_ids で返す。
  * @return array{status: 'ok', order_id: int, order_no: string}|array{status: 'empty'|'ng'|'changed'}
+ *     |array{status: 'ng', ng_product_ids: list<int>}
  */
 function place_order(PDO $pdo, int $memberId, string $birthDate, array $snapshot, int $now): array
 {
     ksort($snapshot);
     return db_transaction($pdo, static function () use ($pdo, $memberId, $birthDate, $snapshot, $now): array {
         $rows = cart_rows($pdo, $memberId, lock: true);
-        if ($rows === []) {
-            return ['status' => 'empty'];
-        }
-        if (cart_view($rows, $birthDate, $now)['ng_items'] !== []) {
+        if ($rows !== [] && cart_view($rows, $birthDate, $now)['ng_items'] !== []) {
             return ['status' => 'ng'];
         }
-        if (purchase_snapshot_of($rows) !== $snapshot) {
-            return ['status' => 'changed'];
+        if ($rows === [] || purchase_snapshot_of($rows) !== $snapshot) {
+            $ngIds = unbuyable_product_ids($pdo, $memberId, $birthDate, array_keys($snapshot), $now);
+            if ($ngIds !== []) {
+                return ['status' => 'ng', 'ng_product_ids' => $ngIds];
+            }
+            return ['status' => $rows === [] ? 'empty' : 'changed'];
         }
         $order = create_order($pdo, $memberId, $rows, $now);
         delete_cart_items($pdo, $memberId, array_map('intval', array_column($rows, 'product_id')));
         return ['status' => 'ok'] + $order;
     });
+}
+
+/**
+ * 指定の商品のうち、今この会員が購入できないもの（販売終了・購入済み・年齢制限）の ID
+ * @param list<int> $productIds
+ * @return list<int>
+ */
+function unbuyable_product_ids(PDO $pdo, int $memberId, string $birthDate, array $productIds, int $now): array
+{
+    $ids = [];
+    foreach (product_rows_for_member($pdo, $memberId, $productIds) as $row) {
+        if (cart_item_reason($row, $birthDate, $now) !== null) {
+            $ids[] = (int) $row['product_id'];
+        }
+    }
+    return $ids;
+}
+
+// ---- U09 に出す「確認時の商品のうち、カートから消えたが購入できなくなったもの」（U08-006） ----
+
+const PURCHASE_NG_KEY = 'purchase_ng';
+
+/** @param list<int> $productIds */
+function remember_purchase_ng(array &$session, array $productIds): void
+{
+    $session[PURCHASE_NG_KEY] = array_values(array_unique(array_map('intval', $productIds)));
+}
+
+function forget_purchase_ng(array &$session): void
+{
+    unset($session[PURCHASE_NG_KEY]);
+}
+
+/**
+ * session に覚えた商品を、表示の時点で読み直して判定し直す（カートにある商品は除く・購入できるようになったものも除く）
+ * @param list<int> $cartIds
+ * @return list<array> cart_view の items と同じ形（can_buy=false・reason 付き）
+ */
+function remembered_ng_items(PDO $pdo, array $session, int $memberId, string $birthDate, array $cartIds, int $now): array
+{
+    $ids = array_values(array_filter(
+        array_map('intval', (array) ($session[PURCHASE_NG_KEY] ?? [])),
+        static fn (int $id): bool => $id > 0 && !in_array($id, $cartIds, true),
+    ));
+    $items = [];
+    foreach (product_rows_for_member($pdo, $memberId, $ids) as $row) {
+        $reason = cart_item_reason($row, $birthDate, $now);
+        if ($reason !== null) {
+            $items[] = $row + ['can_buy' => false, 'reason' => $reason];
+        }
+    }
+    return $items;
 }
 
 // U09「対象商品を削除してカートへ」：その時点で購入できない行だけを消す
