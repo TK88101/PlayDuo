@@ -54,7 +54,7 @@ $status_label = $is_new ? '公開中（登録すると公開されます）' : p
 ?>
 <?php include __DIR__ . '/../includes/admin_header.php'; ?>
 <h1><?= $is_new ? '商品登録' : '商品編集' ?></h1>
-<form method="post" action="" enctype="multipart/form-data" class="admin-form admin-card">
+<form method="post" action="" enctype="multipart/form-data" class="admin-form admin-card" data-upload-status>
     <input type="hidden" name="csrf_token" value="<?= h($csrf_token) ?>">
     <section class="form-basic">
         <h2>基本情報</h2>
@@ -140,10 +140,12 @@ $status_label = $is_new ? '公開中（登録すると公開されます）' : p
                 </ul>
             </div>
         <?php endif; ?>
+        <p class="upload-status" role="status" hidden>ファイルをアップロード中です。画面を閉じずにお待ちください</p>
         <div class="form-actions">
             <a class="button-secondary" href="products.php">キャンセル</a>
             <button type="submit" class="button-primary"><?= $is_new ? '確認画面へ' : '更新する' ?></button>
         </div>
     </div>
 </form>
+<script src="../assets/js/upload_status.js" defer></script>
 <?php include __DIR__ . '/../includes/admin_footer.php'; ?>

@@ -387,9 +387,16 @@ final class A06A07AdminProductEditTest extends AdminSpecTestCase
         $this->assertRejected('25MB を超える ZIP');
         $this->submitNew([], ['game_file' => 'big-ok.zip']);
         $this->assertAccepted('25MB 以下の大きい ZIP');
-        // アップロード中の表示（JS 担当の実装待ち）
+        // アップロード中の表示：送信の瞬間を見るため、表示の処理の後ろで画面遷移だけ止める
         $this->open('admin/product_edit.php');
-        self::assertStringContainsString('アップロード中', $this->web->source(), 'アップロード中と分かる表示がある');
+        self::assertFalse($this->web->find('.upload-status')->isDisplayed(), '送信前は出ていない');
+        $this->fillProduct();
+        $this->web->script('document.querySelector("form.admin-form").addEventListener("submit", (e) => e.preventDefault()); return true;');
+        $this->press('確認画面へ');
+        $status = $this->web->find('.upload-status');
+        self::assertTrue($status->isDisplayed(), 'ファイル送信中は表示される');
+        self::assertStringContainsString('アップロード中', $status->text(), 'アップロード中と分かる文言');
+        self::assertFalse($this->web->find('.form-actions button[type="submit"]')->isEnabled(), '送信中は二重に押せない');
     }
 
     public function test_A06_021(): void

@@ -792,3 +792,10 @@ body.admin {
 .form-actions .button-primary {
     min-width: 150px;
 }
+
+/* A06-020 アップロード中の表示（assets/js/upload_status.js が送信時に出す） */
+.form-footer .upload-status {
+    margin: 0;
+    align-self: center;
+    font-weight: bold;
+}

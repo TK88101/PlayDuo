@@ -22,11 +22,16 @@ if ($file === null || !stashed_file_is_valid($tmp_dir, (string) $field, $file)) 
 }
 
 $path = "{$tmp_dir}/{$file['name']}";
+$size = @filesize($path);   // 検査のあとに掃除で消えた場合も 404 にする（警告を画像に混ぜない）
+if ($size === false) {
+    http_response_code(404);
+    exit;
+}
 while (ob_get_level() > 0) {
     ob_end_clean();
 }
 header('Content-Type: ' . ($file['ext'] === 'png' ? 'image/png' : 'image/jpeg'));
 header('X-Content-Type-Options: nosniff');
-header('Content-Length: ' . filesize($path));
+header('Content-Length: ' . $size);
 readfile($path);
 exit;
