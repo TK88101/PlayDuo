@@ -151,6 +151,16 @@ final class UserCommonScenarioTest extends SpecTestCase
         $this->test_SC_001();
     }
 
+    public function test_COM_007_iphone_width(): void
+    {
+        // iPhone の Safari の代替：同じ WebKit の Safari を iPhone の幅（390px）にして SC-001 を通す
+        // （アプリは UA を見ず、画面幅 768px 以下でスマホ表示に切り替わる：assets/css/mobile.css）
+        $this->web->setViewportWidth(390);
+        $this->test_SC_001();
+        self::assertSame(390, (int) $this->web->script('return window.innerWidth;'), 'iPhone の幅のまま');
+        self::assertFalse((bool) $this->web->script('return document.documentElement.scrollWidth > window.innerWidth;'), '横スクロールが出ない');
+    }
+
     public function test_COM_008(): void
     {
         $values = ['<script>alert(1)</script>', "' OR '1'='1' --", '"; DROP TABLE members; --', '%_\\'];
@@ -270,9 +280,9 @@ final class UserCommonScenarioTest extends SpecTestCase
         // 2. 認証アプリ（U17）→ 復旧コード（U18）
         $secret = trim($this->web->find('#totp_secret')->text());
         $this->fill('totp_code', SpecFixtures::codeFor($secret));
-        $this->press('確認する');
+        $this->navigateBy(fn () => $this->press('確認する'));
         self::assertCount(10, $this->web->findAll('.recovery-code'));
-        $this->press('次へ');
+        $this->navigateBy(fn () => $this->press('次へ'));
         // 3. ログイン（U06）
         $this->loginForm($email, 'Passw0rd1');
         self::assertStringContainsString('ログアウト', $this->body());
