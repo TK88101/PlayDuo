@@ -53,7 +53,7 @@ if (is_post()) {
             <input type="hidden" name="csrf_token" value="<?= h($csrf_token) ?>">
             <div class="field">
                 <label for="current_password">現在のパスワード <span class="badge-required">必須</span></label>
-                <input type="password" id="current_password" name="current_password" autocomplete="current-password">
+                <input type="password" data-password-toggle id="current_password" name="current_password" autocomplete="current-password">
                 <p class="field-hint">本人確認のため、現在のパスワードを入力してください。</p>
             </div>
             <div class="field">
@@ -68,4 +68,5 @@ if (is_post()) {
         </form>
     </section>
 </div>
+<script src="assets/js/password_toggle.js" defer></script>
 <?php include __DIR__ . '/includes/footer.php'; ?>

@@ -47,16 +47,16 @@ if (is_post()) {
             <input type="hidden" name="csrf_token" value="<?= h($csrf_token) ?>">
             <div class="field">
                 <label for="current_password">現在のパスワード <span class="badge-required">必須</span></label>
-                <input type="password" id="current_password" name="current_password" autocomplete="current-password">
+                <input type="password" data-password-toggle id="current_password" name="current_password" autocomplete="current-password">
             </div>
             <div class="field">
                 <label for="new_password">新しいパスワード <span class="badge-required">必須</span></label>
-                <input type="password" id="new_password" name="new_password" autocomplete="new-password">
+                <input type="password" data-password-toggle id="new_password" name="new_password" autocomplete="new-password">
                 <p class="field-hint">半角英字・数字をそれぞれ含む8文字以上で入力してください。</p>
             </div>
             <div class="field">
                 <label for="new_password_confirm">新しいパスワード（確認） <span class="badge-required">必須</span></label>
-                <input type="password" id="new_password_confirm" name="new_password_confirm" autocomplete="new-password">
+                <input type="password" data-password-toggle id="new_password_confirm" name="new_password_confirm" autocomplete="new-password">
                 <p class="field-hint">確認のため、新しいパスワードをもう一度入力してください。</p>
             </div>
             <div class="form-actions">
@@ -67,4 +67,5 @@ if (is_post()) {
         </form>
     </section>
 </div>
+<script src="assets/js/password_toggle.js" defer></script>
 <?php include __DIR__ . '/includes/footer.php'; ?>

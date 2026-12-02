@@ -462,7 +462,23 @@ final class U11U12U13MypageTest extends SpecTestCase
     {
         $this->loginMember('A');
         $this->open('password_change.php');
-        self::assertTrue($this->hasVisibilityToggle('current_password'), '目のアイコンがある');
+        $names = ['current_password', 'new_password', 'new_password_confirm'];
+        foreach ($names as $name) {
+            $this->fill($name, 'Passw0rd1');
+        }
+        $type = fn (string $name): ?string => $this->field($name)->attribute('type');
+        foreach ($names as $name) {
+            $button = $this->web->find('[name="' . $name . '"] + .password-toggle');
+            $button->click();
+            self::assertSame('text', $type($name), "{$name}：押すと表示");
+            self::assertSame('true', $button->attribute('aria-pressed'));
+            foreach (array_diff($names, [$name]) as $other) {
+                self::assertSame('password', $type($other), "{$name} を押しても {$other} は隠れたまま（欄ごと）");
+            }
+            $button->click();
+            self::assertSame('password', $type($name), "{$name}：もう一度押すと非表示");
+            self::assertSame('false', $button->attribute('aria-pressed'));
+        }
     }
 
     public function test_U13_003(): void

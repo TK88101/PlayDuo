@@ -1971,3 +1971,37 @@ header nav a:hover {
 .auth-form .form-errors {
     margin: 0;
 }
+
+/* パスワード欄の表示切替（目のアイコン）：assets/js/password_toggle.js が欄を .password-wrap で包む（U13・U16） */
+.password-wrap {
+    position: relative;
+    display: block;
+}
+
+.password-wrap input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 44px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #666;
+    cursor: pointer;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+    color: #222;
+}
