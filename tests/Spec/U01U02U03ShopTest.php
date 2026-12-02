@@ -439,15 +439,26 @@ final class U01U02U03ShopTest extends SpecTestCase
 
     public function test_U03_002(): void
     {
+        // 期待結果（12/1 決定・12/2 仕様書を更新）：押したスクリーンショットが拡大表示され、×・背景・画像のクリックで閉じる
+        // （Esc は <dialog> の標準の動き。safaridriver の最小クライアントではキー操作を送らないため確認していない）
         $this->open('product.php?id=' . SpecFixtures::BLOCKFIELD);
         $links = $this->web->findAll('.screenshot-link');
         self::assertCount(3, $links);
-        $href = (string) $links[0]->attribute('href');
-        $links[0]->click();
-        self::assertTrue(
-            $this->web->waitUntil(fn () => str_ends_with((string) $this->web->find('#main-image')->attribute('src'), basename($href)), 2),
-            'スクリーンショット1 がメイン画像に表示される（実際：' . ($this->web->script('return document.getElementById("image-viewer").open;') === true ? '拡大表示のビューワーが開く' : 'メイン画像は変わらない') . '）',
-        );
+        $isOpen = fn (): bool => $this->web->script('return document.getElementById("image-viewer").open;') === true;
+        $closers = [
+            '×' => fn () => $this->web->find('.image-viewer-close')->click(),
+            '画像' => fn () => $this->web->find('#image-viewer-img')->click(),
+            '背景' => fn () => $this->web->script('document.getElementById("image-viewer").dispatchEvent(new MouseEvent("click", {bubbles: true})); return true;'),
+        ];
+        foreach (array_keys($closers) as $i => $how) {
+            $href = (string) $links[$i]->attribute('href');
+            $links[$i]->click();
+            self::assertTrue($this->web->waitUntil($isOpen, 2), 'スクリーンショット' . ($i + 1) . ' を押すと拡大表示');
+            self::assertStringEndsWith(basename($href), (string) $this->web->find('#image-viewer-img')->attribute('src'), '押した画像が拡大される');
+            $closers[$how]();
+            self::assertTrue($this->web->waitUntil(fn () => !$isOpen(), 2), "{$how} で閉じる");
+        }
+        self::assertSame('product.php?id=' . SpecFixtures::BLOCKFIELD, $this->path(), '画面は移動しない');
     }
 
     public function test_U03_003(): void
