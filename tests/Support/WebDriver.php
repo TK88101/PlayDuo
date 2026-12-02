@@ -33,11 +33,25 @@ final class WebDriver
     /** 全テストで 1 つのセッションを共有する（Safari は 1 セッションのみ）。 */
     public static function shared(): self
     {
+        if (self::$shared !== null && !self::$shared->isAlive()) {
+            // 自動操作の窓が閉じられた・Safari が落ちた：セッションを作り直す（以降のケースが巻き添えで落ちないように）
+            self::shutdown();
+        }
         if (self::$shared === null) {
             self::$shared = self::createSession();
             register_shutdown_function([self::class, 'shutdown']);
         }
         return self::$shared;
+    }
+
+    private function isAlive(): bool
+    {
+        try {
+            $this->command('GET', '/url');
+            return true;
+        } catch (RuntimeException) {
+            return false;
+        }
     }
 
     public static function shutdown(): void
