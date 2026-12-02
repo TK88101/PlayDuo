@@ -46,7 +46,7 @@ INSERT INTO products (
      2, 20, '協力', 0, 0, 1, '約60分', 6, 'downloads/g04.zip', 1, NOW()),
     (5, 'ブロックフィールド開拓記', 'BLOCKFIELD FRONTIER', 2480, 'ブロックを掘って、集めて、組み立てるサンドボックス。最大8人の協力プレイで村づくりや地下探索に挑む。', 'クラフト', 3.2, 'A', 'Cubeworks', '2025-05-16',
      'both/craft/g05_cover.png', 'both/craft/g05_ss1.png', 'both/craft/g05_ss2.png', 'both/craft/g05_ss3.png',
-     1, 8, '協力', 1, 1, 1, '約30分', 1, 'downloads/g05.zip', 1, NOW()),
+     1, 8, '協力', 1, 1, 1, '30分〜', 1, 'downloads/g05.zip', 1, NOW()),
     (6, 'アリーナ・ゼロ', 'ARENA ZERO', 3080, '1対1の対戦アクション。16人のファイターから選び、ランクマッチで最高位「ゼロ」を目指す。', '対戦(PVP)', 12.8, 'B', 'Zero Frame', '2025-09-09',
      'windows_only/pvp/g07_cover.png', 'windows_only/pvp/g07_ss1.png', 'windows_only/pvp/g07_ss2.png', 'windows_only/pvp/g07_ss3.png',
      2, 2, '対戦', 0, 1, 0, '約10分', 7, 'downloads/g07.zip', 1, NOW()),

@@ -503,7 +503,7 @@ final class A06A07AdminProductEditTest extends AdminSpecTestCase
             self::assertTrue($this->field($name)->isSelected(), $name);
         }
         self::assertStringContainsString('公開中', $this->web->find('.admin-status')->text());
-        self::assertStringContainsString('g05_blockfield_frontier.zip', $this->body(), '配布ファイル名');
+        self::assertStringContainsString('登録済み：g05.zip', $this->body(), '登録済みの配布ファイル名（保存名）。仕様書の表現を合わせる（N3）');
     }
 
     public function test_A06a_002(): void

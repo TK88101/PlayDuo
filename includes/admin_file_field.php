@@ -11,7 +11,8 @@ $is_zip = $file_field === PRODUCT_ZIP_FIELD;
     <?php if (isset($kept_files[$file_field])): ?>
         <p class="file-kept">選択済み（選び直さなければこのファイルを使います）</p>
     <?php elseif (!$is_new): ?>
-        <p class="file-kept">登録済みのファイルを使います（変える場合だけ選択）</p>
+        <!-- 登録済みのファイル名はサーバー上の保存名（A06a-001。元のファイル名は保存しない：Plan 2026-11-26-php-admin） -->
+        <p class="file-kept">登録済み：<?= h(basename((string) ($is_zip ? $product['file_path'] : $product[$file_field]))) ?>（変える場合だけ選択）</p>
     <?php endif; ?>
     <?= error_html($errors, $file_field) ?>
 </div>
