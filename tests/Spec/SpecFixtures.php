@@ -74,20 +74,20 @@ final class SpecFixtures
 
     /** 管理画面仕様書「5. テストデータ」の会員（M0001〜M0005＝member_id 1〜5）：氏名・メール・生年月日・退会済みか */
     public const ADMIN_MEMBERS = [
-        ['山田 花子', 'm0001@example.com', '2005-04-12', false],
-        ['佐藤 健', 'm0002@example.com', '1998-08-20', false],
-        ['鈴木 葵', 'm0003@example.com', '2010-02-20', false],
-        ['高橋 蓮', 'm0004@example.com', '2001-01-15', true],
-        ['田中 陽菜', 'm0005@example.com', '1995-12-03', false],
+        ['山田 花子', 'hanako.yamada@example.com', '2005-04-12', false],
+        ['佐藤 健', 'ken.sato@example.com', '1998-08-20', false],
+        ['鈴木 葵', 'aoi.suzuki@example.com', '2010-02-20', false],
+        ['高橋 蓮', 'ren.takahashi@example.com', '2001-01-15', true],
+        ['田中 陽菜', 'hina.tanaka@example.com', '1995-12-03', false],
     ];
 
     /** 管理画面仕様書の注文マスタ：注文番号 => [会員番号, 注文日時, 商品 ID...] */
     public const ADMIN_ORDERS = [
-        'R260925893025' => [2, '2026-09-25 11:00:00', self::BAYLINE],
+        'R260925893025' => [2, '2026-09-25 12:10:00', self::BAYLINE],
         'R260928160742' => [1, '2026-09-28 15:30:00', self::TWINMOON],
         'R260929715308' => [4, '2026-09-29 20:10:00', self::IRONLINE, self::ARENA],
         'R261001039564' => [5, '2026-10-01 09:45:00', self::THOUSAND],
-        'R261002482917' => [1, '2026-10-02 13:20:00', self::BLOCKFIELD, self::NEONSIGHT],
+        'R261002482917' => [1, '2026-10-02 21:15:00', self::BLOCKFIELD, self::NEONSIGHT],
     ];
 
     /**
