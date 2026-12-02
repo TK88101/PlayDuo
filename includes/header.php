@@ -26,6 +26,8 @@
         <?php if (empty($login_member)): ?>
             <a href="login.php">ログイン</a>
             <a href="register.php">会員登録</a>
+            <!-- 未ログインでも表示し、押すとログイン画面へ（ログイン後はマイページに戻る：U01-010） -->
+            <a href="mypage.php">マイページ</a>
         <?php else: ?>
             <a href="mypage.php">マイページ</a>
             <form method="post" action="logout.php">
