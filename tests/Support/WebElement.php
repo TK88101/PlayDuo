@@ -29,13 +29,18 @@ final class WebElement
         $this->driver->elementCommand('POST', $this->id, '/clear', []);
     }
 
-    /** 入力欄を空にしてから打つ */
+    /**
+     * 入力欄に値を入れる。Safari の sendKeys は日本語や連続入力で文字が落ちることがある（12/2 実測：「花子」→「子」）ため、
+     * 値を直接入れて input・change イベントを起こす（ページの JS からは手入力と同じに見える）。
+     */
     public function fill(string $text): void
     {
-        $this->clear();
-        if ($text !== '') {
-            $this->type($text);
-        }
+        $this->driver->script(
+            'var e = arguments[0]; e.focus(); e.value = arguments[1];'
+            . ' e.dispatchEvent(new Event("input", {bubbles: true})); e.dispatchEvent(new Event("change", {bubbles: true}));'
+            . ' return e.value;',
+            [$this->reference(), $text],
+        );
     }
 
     public function text(): string
@@ -54,9 +59,14 @@ final class WebElement
         return $this->driver->elementCommand('GET', $this->id, '/property/' . rawurlencode($name));
     }
 
+    /** 画面に見えているか（Safari は /displayed コマンドが無いので、スクリプトで大きさと visibility を見る） */
     public function isDisplayed(): bool
     {
-        return (bool) $this->driver->elementCommand('GET', $this->id, '/displayed');
+        return $this->driver->script(
+            'var e = arguments[0]; var s = getComputedStyle(e);'
+            . ' return s.visibility !== "hidden" && s.display !== "none" && e.getClientRects().length > 0;',
+            [$this->reference()],
+        ) === true;
     }
 
     public function isEnabled(): bool
