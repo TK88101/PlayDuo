@@ -74,6 +74,42 @@ abstract class SpecTestCase extends TestCase
     protected function open(string $path): void
     {
         $this->web->open($this->base . '/' . ltrim($path, '/'));
+        $this->waitForReady();
+    }
+
+    /** 読み込みが終わるまで待つ（Safari はクリック後の遷移完了を待たずに応答を返すことがある） */
+    protected function waitForReady(): void
+    {
+        $this->web->waitUntil(static function (WebDriver $w): bool {
+            try {
+                return $w->script('return document.readyState === "complete";') === true;
+            } catch (Throwable) {
+                return false;
+            }
+        }, self::PAGE_LOAD_WAIT_SECONDS);
+    }
+
+    /**
+     * 画面が切り替わる操作をして、新しい画面の読み込み完了まで待つ。
+     * Safari は URL を先に変えてから中身を差し替えるので、旧ページに目印を付けて「目印が消えた」ことで判定する。
+     */
+    protected function navigateBy(callable $action): void
+    {
+        $this->web->script('window.__specOldPage = true; return true;');
+        $action();
+        $this->web->waitUntil(static function (WebDriver $w): bool {
+            try {
+                return $w->script('return window.__specOldPage !== true && document.readyState === "complete";') === true;
+            } catch (Throwable) {
+                return false;
+            }
+        }, 5.0);
+    }
+
+    /** 要素をクリックし、新しい画面の読み込み完了まで待つ */
+    protected function clickAndWait(string $css): void
+    {
+        $this->navigateBy(fn () => $this->web->find($css)->click());
     }
 
     /** 現在の画面（"login.php" や "mypage.php?id=5" の形） */
