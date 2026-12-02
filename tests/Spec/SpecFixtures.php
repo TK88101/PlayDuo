@@ -7,6 +7,7 @@ namespace PlayDuo\Tests\Spec;
 use PDO;
 use RuntimeException;
 
+require_once __DIR__ . '/../../includes/functions.php';
 require_once __DIR__ . '/../../includes/totp.php';
 require_once __DIR__ . '/../../includes/recovery.php';
 
