@@ -24,7 +24,7 @@ A06-016	判断を含むOK	gif・bmp・pdf は Safari のファイル選択（acc
 A06-019	判断を含むOK	exe・rar・7z は Safari のファイル選択で選べない。accept を外して送っても、拡張子偽装の zip も含めてサーバー側でエラーになる
 A06-020	修正済み	未選択・25MB 超はエラー、24MB の ZIP は通る。ファイルを選んで送信すると「ファイルをアップロード中です」を表示し、送信ボタンを押せなくする（assets/js/upload_status.js を追加）
 A07-010	備考	商品の登録処理の失敗は、テスト DB に一時的なトリガー（products の INSERT で SIGNAL）を作って発生させた。商品・配布ファイル・画像のいずれも残らないことを確認
-admin:COM-007	実施不能	HTTPS の確認はローカル（HTTP）では実施できない（仕様書の実施方法も「実施不能」）
+admin:COM-007	修正済み	HTTPS の確認はローカル（HTTP）では実施できないため、本番環境（lolipop：https://aso-2501268.main.jp/playduo/）で確認（12/3）。http のまま開けて https へ転送されなかった（BUG-010）→ .htaccess で本番ホストの http を https へ 302 転送（12/3 修正、0f70bae）。再実施：http の全画面が https へ 1 回で転送され、セッション Cookie に Secure・HttpOnly・SameSite=Lax が付く（Cookie はログイン画面の応答で確認）。再実施 OK
 admin:COM-008	判断を含むOK	SC-001 を Safari 27.2（macOS）と Chrome 158（macOS、Chrome 拡張で操作）で通して OK（A03 追加・アップロード中表示・プレビュー → 会員の検索・購入 → A10・A11・A09・A08 に反映）。Edge は対象外（12/2 趙決定）。Chrome の後半はボタンの click（JS）で操作した
 admin:COM-010	対象外	操作ログの要件が無いため確認しない（仕様書の記載どおり）
 admin:SC-002	備考	購入済み会員は、g01 の購入を有効会員 M0002 に追加して確認した（仕様書の購入者 M0004 は退会済み）
