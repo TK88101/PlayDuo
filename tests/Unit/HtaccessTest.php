@@ -52,4 +52,34 @@ final class HtaccessTest extends TestCase
         $htaccess = (string) file_get_contents(__DIR__ . '/../../.htaccess');
         self::assertMatchesRegularExpression('/^Options -Indexes$/m', $htaccess);
     }
+
+    /**
+     * 本番（lolipop）の http を https へ送る。対象は本番ホストだけ（localhost・LAN IP の開発は http のまま）。
+     * 送り先は固定の本番ホスト（Host ヘッダを信用しない）。302 にするのは、誤りがあっても戻せるようにするため。
+     * php -S は .htaccess を読まないので、Apache での動作は XAMPP と本番で curl 確認する。
+     */
+    public function testProductionHttpIsRedirectedToHttps(): void
+    {
+        $htaccess = (string) file_get_contents(__DIR__ . '/../../.htaccess');
+        $rule = "RewriteCond %{HTTP_HOST} ^aso-2501268\\.main\\.jp(?::80)?$ [NC]\n"
+            . "RewriteCond %{HTTPS} !=on\n"
+            . "RewriteRule ^ https://aso-2501268.main.jp%{REQUEST_URI} [R=302,L]\n";
+        $ruleAt = strpos($htaccess, $rule);
+        self::assertNotFalse($ruleAt, 'https へのリダイレクト規則が見つからない');
+
+        // 開発用フォルダの 404 より先に https へ送る（http のまま 404 を返さない）
+        $blockAt = strpos($htaccess, 'R=404');
+        self::assertNotFalse($blockAt);
+        self::assertLessThan($blockAt, $ruleAt);
+    }
+
+    /** lolipop のモジュール版 PHP は php.ini（expose_php）を変えられないので、Apache 側でヘッダを消す */
+    public function testPhpVersionHeaderIsRemoved(): void
+    {
+        $htaccess = (string) file_get_contents(__DIR__ . '/../../.htaccess');
+        self::assertStringContainsString(
+            "<IfModule mod_headers.c>\n    Header unset X-Powered-By\n    Header always unset X-Powered-By\n</IfModule>\n",
+            $htaccess,
+        );
+    }
 }
